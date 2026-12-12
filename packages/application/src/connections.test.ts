@@ -24,6 +24,7 @@ import {
 import { parseOperation } from "./index.js";
 import type { ChatTask } from "./index.js";
 import type { PaymentGateway, PaymentStore } from "./index.js";
+import type { CalendarWriter } from "./ports/mcp.js";
 
 const now = new Date("2026-12-09T15:00:00Z");
 const later = (ms: number) => new Date(now.getTime() + ms);
@@ -553,7 +554,7 @@ describe("agendar en el calendario conectado", () => {
     ).toBeUndefined();
   });
 
-  const planDeps = (calendar?: { createEvent: ReturnType<typeof vi.fn> }) => {
+  const planDeps = (calendar?: CalendarWriter) => {
     const savePlan = vi.fn(async () => {});
     return {
       savePlan,
