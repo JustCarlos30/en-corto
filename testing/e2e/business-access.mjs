@@ -45,6 +45,9 @@ export async function runBusinessAccess(env, readPrivate) {
     // El magic link web ya no existe: ni la página ni su canje.
     await request("/acceso", 404);
     await request("/auth/exchange", 404, post({ token: "x".repeat(43) }));
+    // El alta es solo por chat: ni la página /alta ni su POST.
+    await request("/alta", 404);
+    await request("/alta/cuenta", 404, post({ token: "x".repeat(43) }));
     await login();
     await request("/auth/me", 401);
     await chat.absent();
