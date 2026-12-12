@@ -1,6 +1,6 @@
 # Seguridad de En Corto
 
-**Superficies:** la operación diaria ocurre en WhatsApp. El portal web sirve para alta (`/alta`), vincular Google (`/vincular`), conexiones (`/conectar`) y pacientes y agenda (`/panel`, con **Entrar con Google**, [ADR 0020](docs/tecnico/asistente/0020-login-google.md)). Ya no hay enlace mágico `/acceso`. Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
+**Superficies:** la operación diaria ocurre en WhatsApp. El alta es por chat. El portal web sirve para vincular Google (`/vincular`), conexiones (`/conectar`) y pacientes y agenda (`/panel`, con **Entrar con Google**, [ADR 0020](docs/tecnico/asistente/0020-login-google.md)). Ya no hay enlace mágico `/acceso`. Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
 
 **Reporte privado:** avisa a la persona responsable del despliegue por el canal privado del equipo, o usa *Report a vulnerability* en GitHub si está habilitado. Incluye versión, fecha/hora y efecto observado, con datos de prueba. No publiques tokens, enlaces de acceso, cookies, números, CLABE, mensajes ni URIs de Mongo en issues, PR o capturas.
 
