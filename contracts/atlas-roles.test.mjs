@@ -3,7 +3,7 @@
 // Sin CREATE_COLLECTION/CREATE_INDEX el servicio se cae al arrancar en
 // producción aunque todas las pruebas de cada repo pasen por separado.
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
