@@ -3,9 +3,9 @@ export const site = {
   name: "En Corto",
   title: "En Corto · Cobra tu agenda con CoDi desde WhatsApp",
   description:
-    "En Corto es tu asistente en WhatsApp: cobra tu agenda con CoDi en una línea y solo cuenta lo que confirma el banco. Sin pedir capturas ni revisar el banco.",
+    "En Corto cobra tus consultas por WhatsApp: le manda a cada paciente su cobro CoDi y te avisa «¡Ya cayó!» cuando el banco confirma el pago.",
   locale: "es_MX",
-  themeColor: "#0B0B0C",
+  themeColor: "#0e0f0c",
 };
 
 const env = (k: string) => (import.meta.env[k] ?? "").trim();

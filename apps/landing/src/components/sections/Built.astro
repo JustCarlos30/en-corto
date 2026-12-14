@@ -1,0 +1,22 @@
+---
+import { repoUrl } from "../../site";
+
+// Solo piezas que existen en docs/guia/05-arquitectura.md.
+const parts = [
+  ["WhatsApp", "Hablas con En Corto donde ya hablas con tus pacientes. Conectado con Kapso."],
+  ["CoDi", "Cada cobro es CoDi: el dinero va directo de la cuenta de tu paciente a la tuya. Con pey."],
+  ["Tu agenda", "Lee tus citas de Google Calendar para saber a quién cobrar."],
+  ["El asistente", "Entiende lo que le pides y te propone qué hacer. Nada sale sin tu «sí». Con Claude."],
+  ["El banco", "«¡Ya cayó!» solo llega con el pago confirmado. El comprobante CEP de Banxico queda de respaldo."],
+];
+---
+<section class="built wrap" aria-labelledby="h-built">
+  <div class="built-h">
+    <p class="kicker">Por dentro</p>
+    <h2 class="sec-h" id="h-built">Sin app nueva y sin tocar tu dinero.</h2>
+    <a class="ghost" href={`${repoUrl}/blob/main/docs/guia/05-arquitectura.md`}>Cómo está construido</a>
+  </div>
+  <ul class="parts">
+    {parts.map(([name, what]) => <li><b>{name}</b><span>{what}</span></li>)}
+  </ul>
+</section>

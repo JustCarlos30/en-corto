@@ -1,9 +1,0 @@
----
-import { tryHref } from "../site";
-
-interface Props {
-  label?: string;
-}
-const { label = "Pruébalo aquí" } = Astro.props;
----
-<a class="btn btn-p" href={tryHref}>{label} <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>

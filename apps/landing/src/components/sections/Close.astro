@@ -1,11 +1,15 @@
 ---
-import CodeButton from "../CodeButton.astro";
-import TryButton from "../TryButton.astro";
+import { repoUrl, tryHref, whatsappHref } from "../../site";
 ---
-<section class="close" aria-labelledby="h-close">
-  <div class="wrap">
-    <h2 id="h-close">Cobra en corto.</h2>
-    <p class="lede">Tu agenda, cobrada con CoDi.</p>
-    <div class="ctas"><TryButton /><CodeButton /></div>
-  </div>
-</section>
+<section class="close wrap" aria-labelledby="h-close">
+    <div>
+      <h2 id="h-close">Cobra en corto.</h2>
+      <p>Un mensaje en la mañana y tu agenda del día queda cobrada. Tú apruebas; el banco confirma.</p>
+      <div class="ctas">{whatsappHref && <a class="cta" href={whatsappHref}>Escríbele por WhatsApp</a>}<a class={whatsappHref ? "ghost" : "cta"} href={tryHref} id="again">Pruébalo</a><a class="ghost" href={repoUrl}>Ver el código</a></div>
+    </div>
+    <figure>
+      <div class="cl" id="end" aria-hidden="true"></div>
+      <div class="team" id="team" aria-hidden="true"></div>
+      <figcaption class="num"><b>11 de 12</b> pagados · $6,050 confirmados por el banco</figcaption>
+    </figure>
+  </section>

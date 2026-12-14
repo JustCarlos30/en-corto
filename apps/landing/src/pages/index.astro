@@ -1,25 +1,21 @@
 ---
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
-import Icons from "../components/Icons.astro";
+import Built from "../components/sections/Built.astro";
 import Close from "../components/sections/Close.astro";
-import Day from "../components/sections/Day.astro";
 import Hero from "../components/sections/Hero.astro";
 import Never from "../components/sections/Never.astro";
-import Proof from "../components/sections/Proof.astro";
+import Story from "../components/sections/Story.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <div class="progress" aria-hidden="true"></div>
-  <Icons />
   <Header />
   <main id="contenido">
-    <!-- Una historia en cuatro bloques: una promesa (un mensaje cobra tu día) → su día en cuatro conversaciones (agenda, cobra, recuerda, reagenda) → lo que nunca hace. -->
     <Hero />
-    <Day />
-    <Proof />
+    <Story />
     <Never />
+    <Built />
     <Close />
   </main>
   <Footer />
