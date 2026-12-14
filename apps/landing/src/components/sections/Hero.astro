@@ -1,48 +1,37 @@
 ---
-// Hero: una conversación a tamaño de página. El titular promete «con un mensaje»
-// y el mensaje está ahí, escrito: se envía con Enter y En Corto contesta debajo.
-// El chat empieza cerrado (solo la orden, con su nota debajo) y al enviarla se
-// abre dentro de un espacio ya reservado (.hx-room): la orden queda como un
-// mensaje enviado más y lo que sigue a la página no se mueve.
-// Si nadie lo toca, se reproduce solo (scripts/sim.js).
-import { whatsappHref } from "../../site";
-
-const ORDER = "Cobra a mis pacientes de hoy";
+import { hasProof, proof, repoUrl, tryHref, whatsappHref } from "../../site";
 ---
-<section class="hero hx" id="inicio" aria-labelledby="h1">
-  <div class="wrap hx-conv sim" data-sim data-order={ORDER}>
-    <svg class="hx-mark" aria-hidden="true"><use href="#i-mark"/></svg>
-    <h1 id="h1">Cobra tu día con un solo mensaje.</h1>
-    <p class="lede">Tu asistente en WhatsApp cobra con CoDi. Solo cuenta lo que confirma el banco.</p>
-
-    <div class="hx-room">
-      <div class="hx-chat" id="pruebalo">
-        <div class="hx-head">
-          <span class="av" aria-hidden="true"><svg><use href="#i-mark"/></svg></span>
-          <div class="who"><b>En Corto</b><small class="hx-status">en línea</small></div>
-          <span class="hx-ic" aria-hidden="true"><svg><use href="#i-video"/></svg><svg><use href="#i-call"/></svg></span>
-        </div>
-        <form class="hx-say sim-form">
-          <label><span class="sr">Tu mensaje para En Corto</span><textarea name="m" rows="1" maxlength="200" enterkeyhint="send" autocomplete="off" spellcheck="false">{ORDER}</textarea></label>
-          <p class="hx-said" hidden></p>
-          <span class="hx-hint" aria-hidden="true"><kbd>Enter</kbd> para enviar</span>
-          <span class="hx-meta" aria-hidden="true"><span class="hx-time"></span><svg class="s1"><use href="#i-tk1"/></svg></span>
-          <button class="hx-send" type="submit" aria-label="Enviar"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
-        </form>
-
-        <div class="hx-reply">
-          <div class="thread" aria-live="polite"></div>
-          <form class="compose sim-form hx-more" hidden>
-            <label class="field"><span class="sr">Otro mensaje para En Corto</span><input type="text" name="m" autocomplete="off" enterkeyhint="send" maxlength="200" placeholder="Escríbele algo más" /></label>
-            <button class="mic" type="submit" aria-label="Enviar"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
-          </form>
-        </div>
+<section class="hero wrap" id="pruebalo" aria-labelledby="h1">
+    <div class="hero-copy">
+      <h1 id="h1">Cobra tus consultas sin perseguir a nadie.</h1>
+      <p class="hero-say">Escríbele por WhatsApp «cobra a mis pacientes de hoy». En Corto le manda a cada quien su cobro CoDi y te avisa «¡Ya cayó!» cuando el banco confirma el pago.</p>
+      <div class="ctas">
+        {whatsappHref ? <a class="cta" href={whatsappHref}>Escríbele por WhatsApp</a> : <a class="cta" href={tryHref} id="try">Pruébalo</a>}
+        <a class="ghost" href={repoUrl}>Ver el código</a>
       </div>
-
-      <p class="hx-foot">
-        <span>Datos de ejemplo. El asistente real trabaja en tu WhatsApp y cobra con CoDi a través de pey.</span>
-        {whatsappHref && <a class="hx-link" href={whatsappHref} target="_blank" rel="noopener">Escríbele por WhatsApp</a>}
-      </p>
+      {hasProof ? (
+        <p class="proof-band"><b class="num">{proof.amount}</b><span><b>Ya cobramos de verdad.</b> Folio {proof.folio}{proof.date && ` · ${proof.date}`}{proof.cepUrl && " · "}{proof.cepUrl && <a href={proof.cepUrl}>ver comprobante del banco</a>}</span></p>
+      ) : (
+        <p class="note">Demo con pacientes y montos ficticios.</p>
+      )}
     </div>
-  </div>
-</section>
+
+    <div class="scene" aria-label="Simulación de En Corto">
+      <p class="you" id="you" aria-live="polite"></p>
+      <div class="bubble" id="bubble" aria-live="polite">
+        <b class="who" id="who-h">En Corto</b>
+        <p id="line">Hola. ¿Cobro tus consultas de hoy?</p>
+        <div class="qr" id="qr"></div>
+      </div>
+      <div class="cast">
+        <div class="cl guest" id="guest" aria-hidden="true"></div>
+        <div class="cl lead" id="me"></div>
+      </div>
+      <p class="status num" id="status" aria-live="polite"></p>
+      <form class="say" id="say">
+        <label class="sr" for="m">Escríbele a En Corto</label>
+        <input id="m" value="Cobra a mis pacientes de hoy" autocomplete="off" maxlength="120">
+        <button class="send" aria-label="Enviar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+    </div>
+  </section>

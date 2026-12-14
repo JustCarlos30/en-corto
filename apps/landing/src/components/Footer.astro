@@ -10,17 +10,7 @@ const docs = [
 const year = new Date().getFullYear();
 ---
 <footer class="foot">
-  <div class="wrap">
-    <div class="in">
-      <div class="row">
-        <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#i-mark"/></svg>en corto</a>
-        <span class="mono">Hackatón México CoDi · diciembre {year}</span>
-        {author && <span>Hecho por {author}.</span>}
-      </div>
-      <div class="row">
-        {docs.map((d) => <a href={d.href} target="_blank" rel="noopener">{d.label}</a>)}
-      </div>
-      <p>pey procesa los cobros CoDi y Kapso conecta con WhatsApp. El dinero va directo de quien paga a tu cuenta: En Corto no lo guarda. En Corto no es un producto oficial de WhatsApp ni está afiliado a WhatsApp. Conversaciones, personas y montos de ejemplo.</p>
-    </div>
-  </div>
+  <p class="made">Proyecto del Hackatón México CoDi · diciembre {year}{author && ` · Hecho por ${author}`}.</p>
+  <nav aria-label="Documentación">{docs.map((d) => <a href={d.href}>{d.label}</a>)}</nav>
+  <p>Demo con pacientes y montos ficticios. pey procesa los cobros CoDi y Kapso conecta con WhatsApp; el dinero va directo de quien paga a tu cuenta. En Corto no es un producto oficial de WhatsApp ni está afiliado a WhatsApp.</p>
 </footer>
