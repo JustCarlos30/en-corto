@@ -9,6 +9,7 @@
 | [Arquitectura del código](architecture.md) | Capas, puertos, adaptadores y flujos de cola |
 | [Modelos](modelos.md) | Colecciones, índices, estados y retención |
 | [Acceso de la operadora](acceso-empresa.md) | Sesión del chat y grant; la web entra con Google ([ADR 0020](asistente/0020-login-google.md)) |
+| [API v1: decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md) | App móvil y dashboard como canales completos detrás de `API_V1` (en el repo del backend) |
 | [Deuda de arquitectura](deuda-arquitectura.md) | Reglas por mover de capa |
 
 ## Decisiones (ADR)

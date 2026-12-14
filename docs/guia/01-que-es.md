@@ -36,7 +36,7 @@ flowchart LR
 | --- | --- |
 | «Ya te pagué» + captura de pantalla | El pago cuenta **solo** si el banco lo confirma. Una captura nunca basta. |
 | Pasar la CLABE a mano | Cobro CoDi directo al celular del paciente, o QR. Sin comisiones de terminal. |
-| Una app o un panel más que aprender | Todo pasa en WhatsApp, que ya usan los dos. El portal web es solo para configurar. |
+| Una app o un panel más que aprender | WhatsApp, que ya usan los dos, basta: no hay que instalar nada. Quien prefiera una pantalla tiene la app y el dashboard, con las mismas reglas. |
 | Un bot que decide solo | La IA **propone**, la profesional **aprueba**, el servidor **verifica**. |
 | Cada paciente desde cero | El asistente recuerda lo que ella le pide recordar («el anticipo siempre es de $200»). |
 
@@ -67,6 +67,7 @@ flowchart TB
 | Cobro CoDi por push o QR con flujo para el paciente | ✅ Programado y probado con simuladores |
 | Verificación del pago (firma + consulta al proveedor) | ✅ Programado y probado con simuladores |
 | Portal web: alta, acceso, pacientes y agenda | ✅ Funciona |
+| App móvil y dashboard web: todo lo del chat, con pantallas | 🟡 Programados y probados con simuladores; se encienden con `API_V1` |
 | Calendario de Google conectado | ✅ Programado; falta la primera conexión real |
 | **Primer pago real verificado de punta a punta** | ⏳ Pendiente: requiere la cuenta CoDi productiva |
 

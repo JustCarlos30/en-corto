@@ -30,7 +30,7 @@ flowchart LR
     P & C <--> K
     K -->|avisos firmados| CF --> API
     PEY -->|avisos de pago firmados| CF
-    P -->|portal: alta, acceso, panel| CF
+    P -->|portal, app móvil y dashboard| CF
     API --> DB
     WK <--> DB
     WK --> K
@@ -45,8 +45,8 @@ flowchart LR
 
 | Pieza | Analogía | Qué hace |
 | --- | --- | --- |
-| **API** | La recepción | Recibe mensajes de WhatsApp y avisos de pago, revisa que sean auténticos, los anota en la fila y contesta «recibido». También sirve el portal web. |
-| **Worker** | El equipo de atrás | Toma cada trabajo de la fila: habla con la IA, crea cobros, verifica pagos, manda mensajes. |
+| **API** | La recepción | Recibe mensajes de WhatsApp y avisos de pago, revisa que sean auténticos, los anota en la fila y contesta «recibido». También sirve el portal web, el dashboard (`/app/`) y la API v1 de la app móvil. Nunca crea cobros: deja el pedido en la fila. |
+| **Worker** | El equipo de atrás | Toma cada trabajo de la fila: habla con la IA, crea cobros, verifica pagos, manda mensajes y avisos al celular. |
 | **MongoDB Atlas** | El archivero | Guarda pacientes, cobros, sesiones y las filas de trabajo. Borra solo lo temporal. |
 | **Kapso** | El conmutador de WhatsApp | Conecta con WhatsApp Business: entrega y recibe mensajes, botones, audios y fotos. |
 | **pey** | La caja | Crea los cobros CoDi (al celular o con QR) y avisa cuando se pagan. |
@@ -106,7 +106,7 @@ flowchart TB
 
 | Carpeta | Contenido |
 | --- | --- |
-| `apps/api` | Servidor web: webhooks, portal (`/vincular`, `/conectar`, `/panel` con Entrar con Google) |
+| `apps/api` | Servidor web: webhooks, portal (`/vincular`, `/conectar`, `/panel` con Entrar con Google), API v1 (`/v1`) y dashboard (`/app/`) |
 | `apps/worker` | El proceso de fondo |
 | `apps/landing` | La landing (Astro) |
 | `packages/domain` | Reglas del negocio, sin conexión a nada |

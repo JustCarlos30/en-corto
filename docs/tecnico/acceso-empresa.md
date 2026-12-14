@@ -4,7 +4,7 @@
 
 > **Actualización ([ADR 0020](asistente/0020-login-google.md)):** ya no hay enlace mágico. «Entrar» abre la sesión del chat directo y la web (`/panel`) se abre con **Entrar con Google**, vinculado antes con «Vincular Google» y confirmado con «Sí vincular» en WhatsApp.
 
-**Decisión de producto: la operación diaria sigue en WhatsApp.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
+**Decisión de producto: WhatsApp sigue siendo el canal principal.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. Con `API_V1=on`, la app móvil y el dashboard (`/app/`) entran con un código de 6 dígitos que llega por WhatsApp a la misma operadora y operan por la API v1 con las mismas reglas ([decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md)); con `API_V1=on` todos los bordes usan el teléfono canónico `52` + 10 dígitos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
 
 ## Recorrido de Mariana
 
