@@ -1,7 +1,4 @@
 packages:
-  - apps/*
-  - packages/*
-  - packages/adapters/*
   - testing/*
 
 # Versiones únicas de herramientas compartidas; los paquetes usan "catalog:".

@@ -25,6 +25,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
+          submodules: true
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -48,8 +49,8 @@ jobs:
         if: steps.impact.outputs.required == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
-          file: apps/api/Dockerfile
+          context: backend
+          file: backend/apps/api/Dockerfile
           target: deps
           builder: ${{ steps.builder.outputs.name }}
           outputs: type=cacheonly

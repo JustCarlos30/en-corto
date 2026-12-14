@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "lint": "biome check playwright.config.ts *.mjs support ../../scripts"
+    "lint": "biome check playwright.config.ts *.mjs support ../../scripts ../../contracts"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

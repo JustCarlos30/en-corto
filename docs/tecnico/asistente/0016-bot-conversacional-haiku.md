@@ -3,7 +3,7 @@
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/03-asistente.md)
 
 - **Estado:** vigente (9 dic 2026). Amplía [0014](0014-asistente-multiaccion.md) y [0015](0015-conexiones-oauth.md).
-- **Especificación del agente:** [`packages/application/AGENTS.md`](../../../packages/application/AGENTS.md).
+- **Especificación del agente:** [`packages/application/AGENTS.md`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/AGENTS.md).
 
 ## Contexto
 

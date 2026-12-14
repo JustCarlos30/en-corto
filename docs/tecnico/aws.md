@@ -2,14 +2,14 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md)
 
-Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo vive en [`infra/aws`](../../infra/aws) en cuatro capas que se aplican en orden; cada una guarda su estado en S3.
+Infraestructura mínima para correr la API y el worker en AWS con Atlas M0. Todo vive en [`infra/aws`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws) en cuatro capas que se aplican en orden; cada una guarda su estado en S3.
 
 | Capa | Qué crea |
 | --- | --- |
-| [`bootstrap`](../../infra/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |
-| [`foundation`](../../infra/aws/foundation) | ECR (un repositorio por servicio, etiquetas inmutables), Secrets Manager (solo contenedores), rol de ejecución por servicio, clúster ECS, logs (14 días), ALB con HTTPS, certificado ACM y alias en Route 53. |
-| [`atlas`](../../infra/aws/atlas) | Clúster M0 respaldado en AWS, un usuario y rol mínimo por servicio, y la URI de cada uno escrita en su secreto sin quedar en el estado. |
-| [`runtime`](../../infra/aws/runtime) | Definiciones de tarea y servicios ECS Fargate de API y worker, con imágenes fijadas por digest. |
+| [`bootstrap`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws/bootstrap) | Bucket S3 del estado (versionado, cifrado, sin acceso público, bloqueo con `use_lockfile`), proveedor OIDC de GitHub y los roles IAM de CI y de operador. |
+| [`foundation`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws/foundation) | ECR (un repositorio por servicio, etiquetas inmutables), Secrets Manager (solo contenedores), rol de ejecución por servicio, clúster ECS, logs (14 días), ALB con HTTPS, certificado ACM y alias en Route 53. |
+| [`atlas`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws/atlas) | Clúster M0 respaldado en AWS, un usuario y rol mínimo por servicio, y la URI de cada uno escrita en su secreto sin quedar en el estado. |
+| [`runtime`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws/runtime) | Definiciones de tarea y servicios ECS Fargate de API y worker, con imágenes fijadas por digest. |
 
 ## Decisiones
 
@@ -38,9 +38,9 @@ No existe ninguna access key de larga duración. Las personas entran con SSO o c
 
 | Rol | Quién lo asume | Puede | No puede |
 | --- | --- | --- | --- |
-| `<name>-github-images` | Job `images` de [release](../../.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
+| `<name>-github-images` | Job `images` de [release](https://github.com/JustCarlos30/en-corto-infra/blob/main/.github/workflows/release.yml), solo desde el environment `release-images` | Subir imágenes a los repositorios ECR del proyecto | Leer estado, desplegar, tocar IAM |
 | `<name>-github-runtime` | Job `runtime`, solo desde el environment `release-runtime` | Leer el estado de foundation, escribir el de runtime, registrar definiciones de tarea y actualizar servicios ECS, pasar los roles de ejecución a ECS | Publicar imágenes, tocar red, WAF, secretos o IAM |
-| `<name>-github-plan` | Job `plan` de [infrastructure](../../.github/workflows/infra.yml) en PRs del repo y `infra-check` del release, desde el environment `infra-plan` | Leer (ReadOnlyAccess) para `terraform plan` sin lock | Leer valores de secretos, escribir estado, cambiar nada |
+| `<name>-github-plan` | Job `plan` de [infrastructure](https://github.com/JustCarlos30/en-corto-infra/blob/main/.github/workflows/infra.yml) en PRs del repo y `infra-check` del release, desde el environment `infra-plan` | Leer (ReadOnlyAccess) para `terraform plan` sin lock | Leer valores de secretos, escribir estado, cambiar nada |
 | `<name>-github-infra` | Job `infra` del release, desde `release-infra` | Aplicar foundation y site (mismos límites que el operador infra) | Leer secretos, tocar el bootstrap o el bucket de estado |
 | `<name>-operator-secrets` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Cargar o rotar valores en `<name>/*` | Leer valores, borrar secretos |
 | `<name>-operator-infra` | Personas en `operator_arns`: usuario IAM con MFA o rol de SSO | Aplicar foundation y atlas (PowerUserAccess; IAM solo sobre los roles de ejecución) | Leer valores de secretos, cambiar el bucket de estado, tocar los roles de bootstrap |
@@ -115,7 +115,7 @@ El workflow **release** corre solo al mergear a `main` (salvo cambios de solo do
 2. **`infra`**: solo si hubo cambios; los aplica con el rol `github-infra`.
 3. **`images`** publica las imágenes; **`runtime`** aplica runtime y corre `verify.sh` (`/health`, `/panel`, `/acceso` y `/alta` → 404, `/auth/me`, `/templates`); **`site`** publica la landing.
 
-En cada PR que toca `infra/`, el job `plan` de *infrastructure* publica el mismo resumen. **Bootstrap y Atlas siguen manuales:** bootstrap crea los roles de CI (no puede aplicarse a sí mismo) y Atlas necesita llaves de organización y contraseñas que no viven en GitHub. Si un cambio agrega permisos en [`users.tf`](../../infra/aws/atlas/users.tf), **aplica Atlas antes de mergear**: release no lo hace. Lo que dependa de esos permisos debe abrirse como opcional (el API y el worker lo apagan y avisan en el log) para que un orden equivocado no tumbe el servicio.
+En cada PR que toca `infra/`, el job `plan` de *infrastructure* publica el mismo resumen. **Bootstrap y Atlas siguen manuales:** bootstrap crea los roles de CI (no puede aplicarse a sí mismo) y Atlas necesita llaves de organización y contraseñas que no viven en GitHub. Si un cambio agrega permisos en [`users.tf`](https://github.com/JustCarlos30/en-corto-infra/blob/main/aws/atlas/users.tf), **aplica Atlas antes de mergear**: release no lo hace. Lo que dependa de esos permisos debe abrirse como opcional (el API y el worker lo apagan y avisan en el log) para que un orden equivocado no tumbe el servicio.
 
 El worker se despliega con `minimum_healthy_percent = 0`: unos segundos sin worker mientras arranca la versión nueva. Es aceptable porque procesa colas en Mongo; nada se pierde, solo se atrasa.
 

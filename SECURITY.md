@@ -6,7 +6,7 @@
 
 ## Controles para integrar un cambio
 
-El [workflow CybOps](.github/workflows/cybops.yml) ejecuta **Gitleaks en todos los PR**, aun si solo cambió documentación. El [selector](scripts/cybops/impact.mjs) decide los controles pesados. `main`, el lunes a las 05:41 UTC y la ejecución manual hacen la revisión completa.
+El [workflow CybOps](https://github.com/JustCarlos30/en-corto-backend/blob/main/.github/workflows/cybops.yml) ejecuta **Gitleaks en todos los PR**, aun si solo cambió documentación. El [selector](https://github.com/JustCarlos30/en-corto-backend/blob/main/.github/workflows/cybops.yml) decide los controles pesados. `main`, el lunes a las 05:41 UTC y la ejecución manual hacen la revisión completa.
 
 | Control | Qué comprueba | Qué hacer si bloquea |
 | --- | --- | --- |
