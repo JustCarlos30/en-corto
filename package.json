@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "lint": "pnpm --filter @yacayo/e2e lint",
-    "typecheck": "pnpm --filter @yacayo/e2e typecheck",
+    "lint": "pnpm --filter @encorto/e2e lint",
+    "typecheck": "pnpm --filter @encorto/e2e typecheck",
     "test:contracts": "node --test contracts/*.test.mjs",
     "test:scripts": "node --test scripts/e2e/impact.test.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test:contracts && pnpm test:scripts && pnpm docs:check",

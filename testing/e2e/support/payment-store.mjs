@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { connectTemplateStore } from "@yacayo/adapter-mongo";
+import { connectTemplateStore } from "@encorto/adapter-mongo";
 
 const mongo = await connectTemplateStore(process.env.MONGO_URI, {
   businessId: "payment-store-fixture",
