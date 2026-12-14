@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { flows, getPlan } from "./impact.mjs";
 
-const all = ["business-access", "templates", "kapso-replies"];
+const all = ["business-access", "templates", "kapso-replies", "app-v1"];
 const paths = (...values) => getPlan(["--paths", ...values]);
 
 test("ningún recorrido ejecutable queda fuera del selector ni de --all", () => {
@@ -81,6 +81,7 @@ test("los submodules que no son backend no levantan servicios", () => {
   for (const path of ["landing", "dashboard", "mobile", "infra"])
     assert.deepEqual(paths(path).selected, [], path);
   assert.deepEqual(paths("backend").selected, all);
+  assert.match(paths("backend").reasons[0], /API v1/);
 });
 
 test("infra, puntos compartidos y código nuevo desconocido cubren todos", () => {

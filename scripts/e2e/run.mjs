@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runAppV1 } from "../../testing/e2e/app-v1.mjs";
 import { runBusinessAccess } from "../../testing/e2e/business-access.mjs";
 import { runKapsoReplies } from "../../testing/e2e/kapso-replies.mjs";
 import { runPreviewTemplates } from "../../testing/e2e/preview-templates.mjs";
@@ -43,7 +44,9 @@ async function run() {
     ),
   ];
   const replies = plan.selected.includes("kapso-replies");
-  const business = plan.selected.includes("business-access");
+  // La API v1 entra como la operadora fija y usa su chat de WhatsApp.
+  const appV1 = plan.selected.includes("app-v1");
+  const business = plan.selected.includes("business-access") || appV1;
   const webhook = replies || business;
   const project = `yacayo-e2e-${randomBytes(10).toString("hex")}`;
   // Never inherit application credentials, Compose variables, or Node preload flags.
@@ -82,11 +85,20 @@ async function run() {
     KAPSO_PHONE_NUMBER_ID: webhook ? "123456789012345" : "",
     KAPSO_TEST_TO: webhook ? "12025550100" : "",
     BUSINESS_ID: business ? "e2e-business" : "",
-    BUSINESS_OPERATOR_PHONES: business ? "12025550199" : "",
+    // Número de México: /v1 identifica a la operadora por sus 10 dígitos.
+    BUSINESS_OPERATOR_PHONES: business ? "525512340199" : "",
     BUSINESS_PUBLIC_ORIGIN: business ? "http://localhost:3000" : "",
     KAPSO_TEMPLATE_LANGUAGE: "es_MX",
     KAPSO_TEMPLATE_RECORDATORIO: "",
     KAPSO_TEMPLATE_CONFIRMACION: "",
+    // API v1 con secretos efímeros; sin plantilla OTP ni Expo (preview).
+    API_V1: appV1 ? "on" : "off",
+    APP_OTP_SECRET: appV1 ? randomBytes(32).toString("hex") : "",
+    APP_RATE_SECRET: appV1 ? randomBytes(32).toString("hex") : "",
+    APP_EVENTS_POLL_MS: "200",
+    APP_PUSH_POLL_MS: "200",
+    KAPSO_TEMPLATE_OTP: "",
+    EXPO_ACCESS_TOKEN: "",
   };
   Object.assign(env, safe, { API_PORT: "0" });
   const compose = [
@@ -138,6 +150,36 @@ async function run() {
     command("docker", [...compose, ...argv], options);
   const seconds = (start) =>
     `${((performance.now() - start) / 1000).toFixed(1)} s`;
+  const readPrivate = (operatorId, kind) => {
+    if (!/^[a-f0-9]{64}$/.test(operatorId) || kind !== "reply")
+      throw new Error("Lectura privada inválida");
+    return docker(
+      [
+        "exec",
+        "-T",
+        "worker",
+        "node",
+        "--input-type=module",
+        "-e",
+        `import { lstat, readFile } from 'node:fs/promises';
+                const dir = '/tmp/yacayo-business-preview';
+                try {
+                  const mounts = await readFile('/proc/mounts', 'utf8');
+                  if (!mounts.split('\\n').some(line => line.split(' ')[1] === '/tmp' && line.split(' ')[2] === 'tmpfs')) process.exit(1);
+                  const path = dir + '/${operatorId}.${kind}';
+                  const directory = await lstat(dir);
+                  const file = await lstat(path);
+                  if (!directory.isDirectory() || (directory.mode & 0o777) !== 0o700 ||
+                      directory.uid !== process.getuid() || file.uid !== directory.uid || file.nlink !== 1 ||
+                      !file.isFile() || (file.mode & 0o777) !== 0o600) process.exit(1);
+                  process.stdout.write(await readFile(path, 'utf8'));
+                } catch (error) {
+                  if (error.code !== 'ENOENT') process.exit(1);
+                }`,
+      ],
+      { capture: true },
+    );
+  };
   let started = false;
   let session;
   try {
@@ -165,36 +207,7 @@ async function run() {
       console.log(`Ejecutando ${id}`);
       try {
         if (id === "business-access") {
-          session = await runBusinessAccess(env, (operatorId, kind) => {
-            if (!/^[a-f0-9]{64}$/.test(operatorId) || kind !== "reply")
-              throw new Error("Lectura privada inválida");
-            return docker(
-              [
-                "exec",
-                "-T",
-                "worker",
-                "node",
-                "--input-type=module",
-                "-e",
-                `import { lstat, readFile } from 'node:fs/promises';
-                const dir = '/tmp/yacayo-business-preview';
-                try {
-                  const mounts = await readFile('/proc/mounts', 'utf8');
-                  if (!mounts.split('\\n').some(line => line.split(' ')[1] === '/tmp' && line.split(' ')[2] === 'tmpfs')) process.exit(1);
-                  const path = dir + '/${operatorId}.${kind}';
-                  const directory = await lstat(dir);
-                  const file = await lstat(path);
-                  if (!directory.isDirectory() || (directory.mode & 0o777) !== 0o700 ||
-                      directory.uid !== process.getuid() || file.uid !== directory.uid || file.nlink !== 1 ||
-                      !file.isFile() || (file.mode & 0o777) !== 0o600) process.exit(1);
-                  process.stdout.write(await readFile(path, 'utf8'));
-                } catch (error) {
-                  if (error.code !== 'ENOENT') process.exit(1);
-                }`,
-              ],
-              { capture: true },
-            );
-          });
+          session = await runBusinessAccess(env, readPrivate);
           await runPayments(env, session.chat);
           await docker([
             "exec",
@@ -208,6 +221,38 @@ async function run() {
               "utf8",
             ),
           ]);
+        } else if (id === "app-v1") {
+          session ??= await runBusinessAccess(env, readPrivate);
+          await runAppV1(env, {
+            chat: session.chat,
+            mongo: (script) =>
+              docker(
+                [
+                  "exec",
+                  "-T",
+                  "mongo",
+                  "mongosh",
+                  "--quiet",
+                  "mongodb://127.0.0.1:27017/yacayo?directConnection=true",
+                  "--eval",
+                  script,
+                ],
+                { capture: true },
+              ),
+            ipOf: async (service) =>
+              command(
+                "docker",
+                [
+                  "inspect",
+                  "-f",
+                  "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+                  await docker(["ps", "-q", service], { capture: true }),
+                ],
+                { capture: true },
+              ),
+            workerLogs: () =>
+              docker(["logs", "--no-color", "worker"], { capture: true }),
+          });
         } else if (session && id === "templates") {
           await runPreviewTemplates(session.chat);
         } else if (session && id === "kapso-replies") {

@@ -50,6 +50,14 @@ services:
       OAUTH_GOOGLE_CLIENT_ID: "${OAUTH_GOOGLE_CLIENT_ID:-}"
       OAUTH_GOOGLE_CLIENT_SECRET: "${OAUTH_GOOGLE_CLIENT_SECRET:-}"
       OAUTH_TOKEN_PUBLIC_KEY: "${OAUTH_TOKEN_PUBLIC_KEY:-}"
+      # API v1 (app móvil y dashboard): apagada salvo API_V1=on.
+      API_V1: "${API_V1:-off}"
+      APP_OTP_SECRET: "${APP_OTP_SECRET:-}"
+      APP_RATE_SECRET: "${APP_RATE_SECRET:-}"
+      API_CORS_ORIGINS: "${API_CORS_ORIGINS:-}"
+      APP_EVENTS_POLL_MS: "${APP_EVENTS_POLL_MS:-1000}"
+      KAPSO_TEMPLATE_OTP: "${KAPSO_TEMPLATE_OTP:-}"
+      TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-0}"
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
     depends_on:
@@ -107,6 +115,12 @@ services:
       KAPSO_TEMPLATE_LANGUAGE: "${KAPSO_TEMPLATE_LANGUAGE:-es_MX}"
       KAPSO_TEMPLATE_RECORDATORIO: "${KAPSO_TEMPLATE_RECORDATORIO:-}"
       KAPSO_TEMPLATE_CONFIRMACION: "${KAPSO_TEMPLATE_CONFIRMACION:-}"
+      # API v1: mismo APP_OTP_SECRET que el api; push simulado en preview.
+      API_V1: "${API_V1:-off}"
+      APP_OTP_SECRET: "${APP_OTP_SECRET:-}"
+      APP_PUSH_POLL_MS: "${APP_PUSH_POLL_MS:-2000}"
+      EXPO_ACCESS_TOKEN: "${EXPO_ACCESS_TOKEN:-}"
+      KAPSO_TEMPLATE_OTP: "${KAPSO_TEMPLATE_OTP:-}"
     depends_on:
       mongo:
         condition: service_healthy

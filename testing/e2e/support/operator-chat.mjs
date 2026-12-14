@@ -18,7 +18,7 @@ export function createOperatorChat(env, readPrivate) {
       env.TEMPLATE_TEST_MODE === "preview" &&
       !env.KAPSO_API_KEY &&
       env.BUSINESS_ID &&
-      env.BUSINESS_OPERATOR_PHONES === "12025550199" &&
+      env.BUSINESS_OPERATOR_PHONES === "525512340199" &&
       env.KAPSO_TEST_TO === "12025550100" &&
       env.KAPSO_PHONE_NUMBER_ID === "123456789012345" &&
       env.KAPSO_WEBHOOK_SECRET &&
