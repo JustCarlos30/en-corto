@@ -18,10 +18,8 @@ updates:
       # Los tipos siguen a la versión de Node del proyecto (.node-version).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-  - package-ecosystem: docker
-    directories: [/apps/api, /apps/worker]
+  # Sube el puntero de cada submodule a lo último de su main (un PR por repo).
+  - package-ecosystem: gitsubmodule
+    directory: /
     target-branch: main
-    schedule: { interval: weekly }
-    ignore:
-      - dependency-name: node
-        update-types: ["version-update:semver-major"]
+    schedule: { interval: daily }

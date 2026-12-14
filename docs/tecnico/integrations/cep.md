@@ -4,7 +4,7 @@
 
 ## Implementación disponible
 
-El adaptador [`@yacayo/adapter-cep`](../../../packages/adapters/cep/src/index.ts)
+El adaptador [`@encorto/adapter-cep`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/cep/src/index.ts)
 valida un **XML ya obtenido** contra el validador oficial de Banxico. No consulta
 ni descarga automáticamente un CEP a partir de una captura o clave de rastreo.
 El perfil soportado es `SPEI_Tercero`, cadena CDA tipos **1, 35 y 36**, cuenta beneficiaria
@@ -44,7 +44,7 @@ persiste evidencia ni modifica saldos, agenda o estado de cobro.
 ### Uso privado de integración
 
 ```sh
-pnpm --filter @yacayo/adapter-cep build
+pnpm --filter @encorto/adapter-cep build
 node scripts/verify-cep.mjs --live /ruta/privada/cep.xml /ruta/privada/esperado.json
 ```
 

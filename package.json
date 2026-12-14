@@ -1,5 +1,5 @@
 {
-  "name": "yacayo",
+  "name": "en-corto",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@9.15.0",
@@ -7,38 +7,28 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
-    "format": "biome format --write .",
-    "test": "turbo run test",
-    "test:scripts": "node --test scripts/e2e/impact.test.mjs scripts/cybops/impact.test.mjs",
-    "test:templates": "node testing/e2e/preview-templates.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm test:scripts && pnpm docs:check",
+    "lint": "pnpm --filter @encorto/e2e lint",
+    "typecheck": "pnpm --filter @encorto/e2e typecheck",
+    "test:contracts": "node --test contracts/*.test.mjs",
+    "test:scripts": "node --test scripts/e2e/impact.test.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test:contracts && pnpm test:scripts && pnpm docs:check",
     "e2e": "node scripts/e2e/run.mjs",
     "e2e:plan": "node scripts/e2e/run.mjs --plan",
-    "landing": "pnpm --filter @yacayo/landing dev",
+    "test:templates": "node testing/e2e/preview-templates.mjs",
     "docs:check": "node scripts/docs-check.mjs",
     "verify:release": "node scripts/verify-release.mjs",
-    "clean": "rm -rf apps/*/dist packages/*/dist packages/adapters/*/dist .turbo apps/*/.turbo packages/*/.turbo packages/adapters/*/.turbo testing/*/.turbo",
+    "sync": "git submodule update --init --recursive",
     "secrets:scan": ".tools/bin/gitleaks git . --config .gitleaks.toml --ignore-gitleaks-allow --redact=100 --no-banner",
-    "setup:tools": "bash scripts/setup-gitleaks.sh && bash scripts/setup-terraform.sh",
-    "prepare": "lefthook install",
-    "oauth:keys": "node scripts/oauth-keys.mjs"
+    "setup:tools": "bash scripts/setup-gitleaks.sh",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
-    "@commitlint/cli": "19.6.0",
-    "@commitlint/config-conventional": "19.6.0",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@types/node": "catalog:",
-    "lefthook": "1.9.0",
-    "turbo": "2.11.14",
+    "lefthook": "2.3.2",
     "typescript": "catalog:",
     "vitest": "catalog:"
-  },
-  "pnpm": {
-    "overrides": {
-      "css-what": "^8.1.0"
-    }
   }
 }

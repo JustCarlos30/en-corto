@@ -1,0 +1,20 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/JustCarlos30/en-corto-backend.git
+	branch = main
+[submodule "landing"]
+	path = landing
+	url = https://github.com/JustCarlos30/en-corto-landing.git
+	branch = main
+[submodule "infra"]
+	path = infra
+	url = https://github.com/JustCarlos30/en-corto-infra.git
+	branch = main
+[submodule "dashboard"]
+	path = dashboard
+	url = https://github.com/JustCarlos30/en-corto-dashboard.git
+	branch = main
+[submodule "mobile"]
+	path = mobile
+	url = https://github.com/JustCarlos30/en-corto-mobile.git
+	branch = main

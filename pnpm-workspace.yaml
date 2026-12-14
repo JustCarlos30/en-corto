@@ -1,12 +1,9 @@
 packages:
-  - apps/*
-  - packages/*
-  - packages/adapters/*
   - testing/*
 
 # Versiones únicas de herramientas compartidas; los paquetes usan "catalog:".
 catalog:
-  "@biomejs/biome": 1.9.4
+  "@biomejs/biome": 2.6.10
   "@types/node": 22.20.7
-  typescript: 5.7.2
+  typescript: 7.0.2
   vitest: 5.1.2

@@ -21,7 +21,7 @@ services:
 
   api:
     build:
-      context: .
+      context: ./backend
       dockerfile: apps/api/Dockerfile
     init: true
     read_only: true
@@ -69,7 +69,7 @@ services:
 
   worker:
     build:
-      context: .
+      context: ./backend
       dockerfile: apps/worker/Dockerfile
     init: true
     read_only: true

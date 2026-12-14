@@ -6,7 +6,7 @@
 
 ## Controles para integrar un cambio
 
-El [workflow CybOps](.github/workflows/cybops.yml) ejecuta **Gitleaks en todos los PR**, aun si solo cambió documentación. El [selector](scripts/cybops/impact.mjs) decide los controles pesados. `main`, el lunes a las 05:41 UTC y la ejecución manual hacen la revisión completa.
+El [workflow CybOps](https://github.com/JustCarlos30/en-corto-backend/blob/main/.github/workflows/cybops.yml) ejecuta **Gitleaks en todos los PR**, aun si solo cambió documentación. El [selector](https://github.com/JustCarlos30/en-corto-backend/blob/main/.github/workflows/cybops.yml) decide los controles pesados. `main`, el lunes a las 05:41 UTC y la ejecución manual hacen la revisión completa.
 
 | Control | Qué comprueba | Qué hacer si bloquea |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Comandos locales desde la raíz:
 node --test scripts/cybops/impact.test.mjs
 pnpm e2e --flow business-access
 # Con MONGO_AUTH_TEST_URI en el entorno, apuntando solo a un Mongo de pruebas:
-pnpm --filter @yacayo/adapter-mongo exec vitest run src/business-access.test.ts src/business-exchange-limit.test.ts
+pnpm --filter @encorto/adapter-mongo exec vitest run src/business-access.test.ts src/business-exchange-limit.test.ts
 ```
 
 Localmente, el hook pre-commit corre la misma versión de Gitleaks sobre lo que está en staging y bloquea el commit si encuentra un secreto (`pnpm setup:tools` lo instala; `pnpm secrets:scan` revisa todo el historial). Las versiones, SHA-256 de Gitleaks y Trivy y flags reproducibles están en el workflow. Gitleaks en modo `git` examina commits; para revisar cambios aún sin commit, usar su modo `dir` sobre una copia privada de los archivos versionables con `--redact=100`. Nunca adjuntar el reporte crudo.
