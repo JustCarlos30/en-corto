@@ -64,7 +64,11 @@ test("the panel reads and forgets memory and starts OAuth, nothing more", () => 
   assert.ok(granted("api", "INSERT").has("oauth_requests"));
   assert.ok(granted("api", "UPDATE").has("oauth_connections"));
   assert.ok(granted("worker", "UPDATE").has("oauth_connections"));
-  assert.ok(!granted("api", "FIND").has("assistant_plans"));
+  // API v1: el api crea, aprueba y rechaza planes (backend D10) pero nunca
+  // lee conversaciones del asistente ni escribe cobros (D11).
+  assert.ok(!granted("api", "FIND").has("assistant_conversations"));
+  assert.ok(!granted("api", "INSERT").has("payment_charges"));
+  assert.ok(!granted("api", "UPDATE").has("payment_charges"));
   assert.doesNotMatch(users, /REMOVE/);
 });
 
@@ -83,4 +87,60 @@ test("Google login: the API starts and proposes, the worker confirms, nobody del
       for (const collection of ["web_login_requests", "web_identities"])
         assert.ok(granted(service, action).has(collection));
   assert.doesNotMatch(users, /REMOVE/);
+});
+
+// Cada colección que abren los openers que usa apps/api (llamándolos de verdad
+// contra Mongo) tiene CREATE_INDEX y CREATE_COLLECTION en el rol del api: sin
+// ellos /v1 se cae al arrancar. Necesita MONGO_AUTH_TEST_URI (replica set) y
+// el backend compilado (`pnpm build`); sin ellos se omite.
+test("every collection the API opens is granted to the API", async (t) => {
+  const uri = process.env.MONGO_AUTH_TEST_URI;
+  if (!uri) return t.skip("MONGO_AUTH_TEST_URI sin definir");
+  const { createRequire } = await import("node:module");
+  const adapterDist = join(
+    root,
+    "backend/packages/adapters/mongo/dist/index.js",
+  );
+  const require = createRequire(adapterDist);
+  const { Db } = require("mongodb");
+  const opened = new Set();
+  const original = Db.prototype.collection;
+  Db.prototype.collection = function (name, ...rest) {
+    opened.add(name);
+    return original.call(this, name, ...rest);
+  };
+  const apiSrc = join(root, "backend/apps/api/src");
+  const openers = new Set(
+    files(apiSrc).flatMap((file) =>
+      [
+        ...readFileSync(file, "utf8").matchAll(/\.(open[A-Z][A-Za-z]*)\(\)/g),
+      ].map((m) => m[1]),
+    ),
+  );
+  const { connectTemplateStore } = await import(adapterDist);
+  const mongo = await connectTemplateStore(
+    `${uri.replace(/\/\?/, "/atlas_contract?")}`,
+    {
+      businessId: "platform",
+      phoneNumberId: "123",
+      mode: "preview",
+    },
+  );
+  try {
+    const scopes = [mongo, mongo.forBusiness("c0123456789abcdef0123")];
+    for (const name of openers)
+      for (const scope of scopes)
+        if (typeof scope[name] === "function") await scope[name]();
+  } finally {
+    Db.prototype.collection = original;
+    await mongo.close();
+  }
+  assert.ok(opened.size > 10, [...opened].join(","));
+  for (const action of ["CREATE_INDEX", "CREATE_COLLECTION"]) {
+    const allowed = granted("api", action);
+    const missing = [...opened].filter(
+      (c) => !LAB_ONLY.has(c) && !allowed.has(c),
+    );
+    assert.deepEqual(missing, [], `${action} del api`);
+  }
 });
