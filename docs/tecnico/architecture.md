@@ -10,11 +10,11 @@ Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoD
 
 | Capa | Responsabilidad en la prueba |
 | --- | --- |
-| [Domain](../../packages/domain/src/index.ts) | Plantillas, modos y estados. No conoce HTTP, Mongo, Kapso ni variables de entorno. |
-| [Application](../../packages/application/src/index.ts) | `processNextOperatorCommand` coordina `OperatorChatStore`, `TemplateStore` y `TemplateSender`; revalida el grant antes de efectos y de devolver datos. `enqueueTemplateTest` prepara el trabajo; `recordTestReply` clasifica respuestas con `TestReplyStore`. `processNextTemplate` sirve al laboratorio sin empresa. |
-| [Adaptador Mongo](../../packages/adapters/mongo/src/index.ts) | Implementa el almacenamiento, la reclamación atómica del trabajo y su resultado. |
-| [Adaptador Kapso](../../packages/adapters/kapso/src/index.ts) | Implementa el envío a un único destinatario. Para esta prueba usa el REST documentado, con un POST sin reintentos automáticos. |
-| [API](../../apps/api/src/main.ts) y [worker](../../apps/worker/src/main.ts) | Son los puntos de composición: leen [configuración](../../packages/config/src/index.ts), crean adaptadores e inyectan los puertos. El worker usa la API key de envío de Kapso; la API solo necesita el secreto de firma para recibir. |
+| [Domain](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/domain/src/index.ts) | Plantillas, modos y estados. No conoce HTTP, Mongo, Kapso ni variables de entorno. |
+| [Application](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/index.ts) | `processNextOperatorCommand` coordina `OperatorChatStore`, `TemplateStore` y `TemplateSender`; revalida el grant antes de efectos y de devolver datos. `enqueueTemplateTest` prepara el trabajo; `recordTestReply` clasifica respuestas con `TestReplyStore`. `processNextTemplate` sirve al laboratorio sin empresa. |
+| [Adaptador Mongo](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/mongo/src/index.ts) | Implementa el almacenamiento, la reclamación atómica del trabajo y su resultado. |
+| [Adaptador Kapso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/index.ts) | Implementa el envío a un único destinatario. Para esta prueba usa el REST documentado, con un POST sin reintentos automáticos. |
+| [API](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/api/src/main.ts) y [worker](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/worker/src/main.ts) | Son los puntos de composición: leen [configuración](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/config/src/index.ts), crean adaptadores e inyectan los puertos. El worker usa la API key de envío de Kapso; la API solo necesita el secreto de firma para recibir. |
 
 **Regla para cada servicio:** las dependencias de código apuntan hacia dentro. `domain` no importa otras capas; `application` usa el dominio y define los puertos que necesita. HTTP, bases de datos y SDK de proveedores quedan fuera de ambas capas. Los adaptadores implementan los puertos y cada `apps/*/src/main.ts` elige qué adaptadores inyectar. Así se puede probar el caso de uso sin arrancar Docker.
 
@@ -70,7 +70,7 @@ En [Compose](../../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 
 
 ## Respuesta del chat de prueba
 
-**Implementado.** [Kapso](../../packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](../../packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
+**Implementado.** [Kapso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
 
 ```mermaid
 flowchart TD

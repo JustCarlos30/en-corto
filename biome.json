@@ -11,10 +11,11 @@
       "node_modules",
       ".turbo",
       "docs/archify",
+      "backend",
+      "landing",
       "infra",
-      "apps/landing/dist",
-      "apps/landing/.astro",
-      "**/*.astro"
+      "dashboard",
+      "mobile"
     ]
   },
   "organizeImports": {

@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/05-arquitectura.md)
 
-Contrato de [`@yacayo/adapter-google`](../../../packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](../../../packages/adapters/cipher/README.md). Decisiones: 0015 (OAuth) y [0018](../asistente/0018-conexiones-mcp.md) (MCP).
+Contrato de [`@yacayo/adapter-google`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/google/README.md). El cifrado del refresh token está en [`@yacayo/adapter-cipher`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/cipher/README.md). Decisiones: 0015 (OAuth) y [0018](../asistente/0018-conexiones-mcp.md) (MCP).
 
 ## Qué usamos
 

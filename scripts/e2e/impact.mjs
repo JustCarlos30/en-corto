@@ -127,8 +127,9 @@ function classify(path) {
       reason: "documentación visual de Archify, fuera de los servicios",
     };
   }
-  if (/^apps\/landing\/(?!package\.json$)/.test(path)) {
-    return { ids: [], reason: "landing estática, fuera de los servicios" };
+  // Submodules: solo backend levanta servicios; los demás no tocan api/worker.
+  if (/^(?:landing|dashboard|mobile|infra)(?:\/|$)/.test(path)) {
+    return { ids: [], reason: "submodule fuera de api/worker" };
   }
   if (
     /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat|operator-(?:decoder|directory)|process-next-operator-command)(?:[^/]*$|\/)/.test(

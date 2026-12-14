@@ -42,36 +42,39 @@ Detalle: [tareas del proyecto](docs/guia/06-tareas.md).
 
 ## Para desarrolladores
 
-Monorepo TypeScript (pnpm + Turbo) con Clean Architecture: las dependencias apuntan hacia `packages/domain`.
+Este repo es el **repo padre**: une con git submodules un repo por app y guarda lo que cruza entre ellas (documentación, recorridos E2E y contratos).
 
 ```text
-apps/          api (webhooks + portal) · worker (procesos de fondo) · landing (Astro)
-packages/      domain · application · config · adapters/{kapso, pey, cep, llm, google, mongo, cipher, mcp}
-infra/aws/     Terraform: bootstrap, foundation, atlas, runtime, site
-testing/e2e/   Recorridos completos con simuladores
-docs/          guia/ (para todos) · tecnico/ (referencia) · archify/ (diagramas HTML)
+backend/     → en-corto-backend    api + worker + núcleo (domain, application, config, adapters)
+landing/     → en-corto-landing    sitio estático (Astro)
+infra/       → en-corto-infra      Terraform: bootstrap, foundation, atlas, runtime, site
+dashboard/   → en-corto-dashboard  web para la operadora (React)
+mobile/      → en-corto-mobile     app móvil (Expo)
+contracts/   pruebas entre repos (p. ej. colecciones de Mongo ↔ roles de Atlas)
+testing/e2e/ recorridos completos con simuladores (levanta backend con Docker Compose)
+docs/        guia/ (para todos) · tecnico/ (referencia) · archify/ (diagramas HTML)
 ```
+
+Cada app se desarrolla, prueba y despliega en **su** repo; aquí solo se fija qué versión de cada una va junta. Las reglas de negocio viven una sola vez en `backend/packages/application`: dashboard, mobile y WhatsApp solo muestran estado y mandan órdenes a la API.
 
 **Requisitos:** Node 22, pnpm 9 y Docker Compose.
 
 ```sh
-pnpm install
-pnpm setup:tools       # gitleaks (pre-commit) y Terraform
-cp .env.example .env   # sin credenciales basta para el modo preview
-pnpm check             # lint, tipos, build, pruebas y enlaces de docs
+git clone --recursive https://github.com/JustCarlos30/en-corto.git
+cd en-corto
+pnpm install && pnpm setup:tools
+pnpm check             # lint, contratos entre repos, selector E2E y enlaces de docs
 pnpm e2e --all         # demo sintética completa: sin mensajes ni dinero reales
-pnpm landing           # landing en http://127.0.0.1:4173
 ```
 
 | Comando | Qué hace |
 | --- | --- |
-| `pnpm build` / `typecheck` / `lint` / `test` | Tareas de Turbo en todos los paquetes |
-| `pnpm format` | Formatea con Biome |
+| `pnpm sync` | Baja los submodules en el commit que fija este repo |
+| `git submodule update --remote <app>` | Mueve una app a lo último de su `main` (luego commit + PR aquí) |
 | `pnpm check` | Lo mismo que el CI de cada PR |
+| `pnpm test:contracts` | Contratos entre backend e infra |
 | `pnpm e2e:plan` / `pnpm e2e` | Explica / ejecuta los recorridos E2E que toca el cambio |
 | `pnpm docs:check` | Verifica los enlaces de la documentación |
-| `pnpm oauth:keys` | Genera el par de llaves que cifra las conexiones OAuth |
 | `pnpm secrets:scan` | Busca secretos en todo el historial |
-| `pnpm clean` | Borra `dist` y cachés |
 
-**Landing:** `apps/landing` genera un sitio estático. Variables de build opcionales: `SITE_URL`, `PUBLIC_WHATSAPP` y `PUBLIC_REPO_URL`.
+**Flujo de un cambio:** PR en el repo de la app → merge → Dependabot (o tú, con `git submodule update --remote`) abre aquí el PR que sube el puntero → e2e y contratos corren contra esa combinación.
