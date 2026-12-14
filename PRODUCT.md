@@ -43,7 +43,7 @@ Refinement lens (user research «Landing humana — referencias de diseño», 8 
 
 ## Brand Commitments
 
-- Name: **En Corto** (user decision, 2026-12-09). The notification phrase is **«¡Ya cayó!»**. The code scope stays `@yacayo/*`.
+- Name: **En Corto** (user decision, 2026-12-09). The notification phrase is **«¡Ya cayó!»**. The code scope stays `@encorto/*`.
 - Not an official WhatsApp product: never use WhatsApp's logo or claim affiliation.
 - Copy in Mexican Spanish, direct and short.
 - Standing visual preference (user, 2026-12-08): sit alongside current AI/startup product sites — Anthropic, Claude, OpenAI Codex/ChatGPT, Muse, Deskathon — at their craft level. Rejected: vernacular/folk costume (hand-painted signage), Phantom Workspace ADE look, and generic "AI slop" templates. The simulated WhatsApp conversations are the hero material.
