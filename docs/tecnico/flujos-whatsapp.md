@@ -2,8 +2,8 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md)
 
-La operación ocurre en WhatsApp. El navegador únicamente canjea el enlace de
-`Entrar`. No hay portal operativo. Primero autentica una operadora autorizada;
+WhatsApp es el canal principal (la app y el dashboard usan la API v1, con las
+mismas reglas). Aquí se prueban los flujos del chat. Primero autentica una operadora autorizada;
 los comandos recibidos antes del acceso no se ejecutan retroactivamente.
 
 ## Prueba aislada y reproducible

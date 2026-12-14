@@ -33,6 +33,7 @@ flowchart LR
 | | |
 | --- | --- |
 | Asistente por WhatsApp y portal web | ✅ Desplegado en AWS |
+| App móvil y dashboard web (API v1) | 🟡 Programados y probados de punta a punta con simuladores; se encienden con `API_V1` |
 | Cobro CoDi (push y QR) y doble verificación | 🟡 Programado y probado con simuladores |
 | Primer pago real de punta a punta | ⏳ Pendiente de la cuenta CoDi productiva |
 

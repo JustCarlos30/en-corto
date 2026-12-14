@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/07-demo-hackaton.md)
 
-**Decisión de producto:** la web de empresa solo autentica; las pruebas se piden y consultan por WhatsApp. `recordatorio` y `confirmacion` son plantillas de **cita**, sin importes, variables ni cobros. El worker fija un único destinatario en `KAPSO_TEST_TO`; la operadora no elige paciente por HTTP ni desde un portal.
+**Decisión de producto:** las pruebas de plantillas se piden y consultan por WhatsApp (la app y el dashboard de la API v1 no las exponen). `recordatorio` y `confirmacion` son plantillas de **cita**, sin importes, variables ni cobros. El worker fija un único destinatario en `KAPSO_TEST_TO`; la operadora no elige paciente por HTTP ni desde un portal.
 
 ## Recorrido del usuario
 

@@ -39,6 +39,8 @@ sequenceDiagram
 
 > El agente **no puede crear la cuenta por su cuenta**: solo prepara el resumen. La cuenta se crea en el servidor cuando ella responde **Sí**.
 
+**Desde la app:** el alta también se puede hacer en la app móvil o en el dashboard. Se piden los mismos datos, el servidor los revisa igual y la cuenta se crea solo cuando ella confirma el resumen.
+
 ---
 
 ## B. Entrar (iniciar sesión)
@@ -79,6 +81,8 @@ sequenceDiagram
 
 > Aunque alguien intercepte el enlace de **Vincular Google**, no le sirve: la vinculación solo se activa con tu **Sí** desde tu WhatsApp, el mensaje te muestra qué cuenta de Google intentó vincularse y su código no coincide con el de tu pantalla. Si pides otro enlace, el anterior deja de servir, y el botón de un mensaje viejo no vincula nada.
 
+**En la app y en el dashboard (`/app/`):** escribe tu número y te llega por WhatsApp un **código de 6 dígitos** que vence en 5 minutos. Con él se abre la sesión; tu número sigue siendo tu cuenta. La sesión se renueva sola mientras uses la app y puedes cerrarla en otros dispositivos. El dashboard también abre con **Entrar con Google**.
+
 Solo los números autorizados del consultorio pueden entrar. Un mensaje enviado **antes** de iniciar sesión no se ejecuta después: el bot pide repetirlo.
 
 Cada profesional ve en el panel **solo su consultorio**: pacientes, agenda, conexiones y memoria. Con la sesión abierta, el **panel web** también tiene la pestaña **Conexiones**:
@@ -116,6 +120,8 @@ sequenceDiagram
 ```
 
 > **Regla de oro:** la IA nunca cobra ni manda mensajes a pacientes por su cuenta. Todo pasa por el «Aprobar» de la profesional.
+
+**En la app y en el dashboard** es el mismo recorrido con pantallas: el plan aparece en **Planes** (y llega un aviso al celular), ella toca **Aprobar** (todo o algunos pasos) o **Rechazar**, y el servidor lo ejecuta igual que el «Sí» de WhatsApp. Los cobros los crea siempre el worker, nunca la pantalla. Un cobro que todavía no sale se puede cancelar desde la app.
 
 ---
 
@@ -156,7 +162,7 @@ Es lo más importante del producto: **un pago solo cuenta si se comprueba dos ve
 
 1. **Aviso firmado:** el proveedor de cobros (pey) avisa «este cobro se pagó». En Corto revisa la firma digital del aviso: si no es auténtico, se descarta.
 2. **Pregunta de confirmación:** En Corto le pregunta directamente al proveedor «¿este cobro está PAGADO?» y compara el ID, el monto y el tipo con el cobro original.
-3. Solo si **las dos cosas coinciden**, el cobro queda **verificado** y la profesional recibe «¡Ya cayó!».
+3. Solo si **las dos cosas coinciden**, el cobro queda **verificado** y la profesional recibe «¡Ya cayó!»: en WhatsApp y, si usa la app, también como aviso en el celular y al instante en la pantalla abierta.
 
 ```mermaid
 flowchart TD

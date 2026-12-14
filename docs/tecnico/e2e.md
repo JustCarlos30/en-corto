@@ -2,7 +2,7 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/04-seguridad.md#controles-automáticos-en-cada-cambio)
 
-**Decisión de producto:** empresa opera por WhatsApp; «Entrar» abre la sesión del chat sin enlace web y la web se abre con Google ([ADR 0020](asistente/0020-login-google.md)). El E2E comprueba que `/acceso` y `POST /auth/exchange` responden 404. No hay portal ni endpoints operativos HTTP de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; únicamente `preview` sin empresa conserva diagnósticos HTTP. Esto supera el recorrido anterior de portal.
+**Decisión de producto:** WhatsApp es el canal principal; «Entrar» abre la sesión del chat sin enlace web y la web se abre con Google ([ADR 0020](asistente/0020-login-google.md)). El E2E comprueba que `/acceso` y `POST /auth/exchange` responden 404. Fuera de la API v1 (`/v1`, solo con `API_V1=on`, [decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md)) y del panel no hay endpoints operativos HTTP de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; únicamente `preview` sin empresa conserva diagnósticos HTTP. Esto supera el recorrido anterior de portal.
 
 **Cada cambio de comportamiento señala un recorrido que lo cubre.** Primero reutiliza un E2E y comprueba el resultado visible para el usuario. Añade otro solo si cambia la experiencia o el que existe puede seguir pasando con el comportamiento nuevo roto. Validaciones de campos, variantes de firma y errores de transporte se prueban en dominio o adaptador; no necesitan un arranque de Docker por caso.
 
