@@ -13,6 +13,11 @@ export const flows = {
     script: "testing/e2e/kapso-replies.mjs",
     services: ["api"],
   },
+  // API v1 (app y dashboard): entra como la operadora fija y usa su chat.
+  "app-v1": {
+    script: "testing/e2e/app-v1.mjs",
+    services: ["api", "worker"],
+  },
 };
 
 const flowIds = Object.keys(flows);
@@ -131,6 +136,12 @@ function classify(path) {
   if (/^(?:landing|dashboard|mobile|infra)(?:\/|$)/.test(path)) {
     return { ids: [], reason: "submodule fuera de api/worker" };
   }
+  if (path === "backend") {
+    return {
+      ids: flowIds,
+      reason: "submodule backend: api y worker, incluida la API v1",
+    };
+  }
   if (
     /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat|operator-(?:decoder|directory)|process-next-operator-command)(?:[^/]*$|\/)/.test(
       path,
@@ -184,6 +195,9 @@ function classify(path) {
       ids: ["business-access", "kapso-replies"],
       reason: "recepción y persistencia compartidas de respuestas Kapso",
     };
+  }
+  if (path === "testing/e2e/app-v1.mjs") {
+    return { ids: ["app-v1"], reason: "recorrido de la API v1" };
   }
   if (path === "testing/e2e/preview-templates.mjs") {
     return { ids: ["templates"], reason: "recorrido de plantillas" };
