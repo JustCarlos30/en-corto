@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 926 1024" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 8.846s; width: 926px; height: 1024px; min-width: 0px;" width="926" height="1024" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 808 1466" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="index.html" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 5.400s; width: 808px; height: 1466px; min-width: 0px;" width="808" height="1466" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -441,134 +441,221 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.48; transform: scale(0.78); }
 }
+[data-preset="classic"][data-theme="dark"] { color-scheme: dark; --bg: #0e0f0c; --grid: #1f2119; --canvas-dot: rgba(242, 243, 236, 0.07); --text: #f2f3ec; --text-muted: #a9ac9e; --text-dim: #7d8072; --text-faint: #93968a; --panel: rgba(27, 29, 21, 0.72); --panel-border: #2a2d22; --lane-fill: rgba(27, 29, 21, 0.4); --lane-stroke: #3a3e30; --arrow: #a9ac9e; --arrow-emphasis: #c8f135; --arrow-security: #e9b872; --arrow-dashed: #9fd3c7; --edge-label: #a9ac9e; --mask: #1b1d15; --frontend-fill: rgba(200, 241, 53, 0.1); --frontend-stroke: #c8f135; --reader-accent: #c8f135; --backend-fill: rgba(230, 229, 220, 0.07); --backend-stroke: #e6e5dc; --database-fill: rgba(179, 187, 145, 0.12); --database-stroke: #b3bb91; --cloud-fill: rgba(83, 189, 235, 0.1); --cloud-stroke: #53bdeb; --security-fill: rgba(233, 184, 114, 0.12); --security-stroke: #e9b872; --messagebus-fill: rgba(159, 211, 199, 0.12); --messagebus-stroke: #9fd3c7; --external-fill: rgba(71, 75, 65, 0.35); --external-stroke: #a9ac9e; --toolbar-bg: rgba(27, 29, 21, 0.9); --toolbar-border: #3a3e30; --toolbar-text: #f2f3ec; --toolbar-hover: rgba(42, 45, 34, 0.95); --toolbar-menu-bg: #1b1d15; }
+[data-preset="classic"][data-theme="light"] { color-scheme: light; --bg: #f2f3ec; --grid: #e3e5d9; --canvas-dot: #dfe2d3; --text: #0e0f0c; --text-muted: #474b41; --text-dim: #6d7064; --text-faint: #59603c; --panel: #fbfbf7; --panel-border: #d8d7cd; --lane-fill: rgba(230, 229, 220, 0.45); --lane-stroke: #bec69d; --arrow: #6d7064; --arrow-emphasis: #2f6b12; --arrow-security: #8a5a12; --arrow-dashed: #005c4b; --edge-label: #474b41; --mask: #fbfbf7; --frontend-fill: rgba(200, 241, 53, 0.28); --frontend-stroke: #2f6b12; --reader-accent: #2f6b12; --backend-fill: rgba(230, 229, 220, 0.7); --backend-stroke: #474b41; --database-fill: rgba(179, 187, 145, 0.28); --database-stroke: #59603c; --cloud-fill: rgba(83, 189, 235, 0.16); --cloud-stroke: #1d6a8c; --security-fill: rgba(233, 184, 114, 0.24); --security-stroke: #8a5a12; --messagebus-fill: rgba(159, 211, 199, 0.32); --messagebus-stroke: #005c4b; --external-fill: rgba(169, 172, 158, 0.2); --external-stroke: #6d7064; --toolbar-bg: rgba(251, 251, 247, 0.94); --toolbar-border: #d8d7cd; --toolbar-text: #474b41; --toolbar-hover: #ffffff; --toolbar-menu-bg: #fbfbf7; }
 @keyframes archify-relay-ripple { 
   0% { r: 2px; opacity: var(--flow-peak, 0.6); }
-  8.479%, 100% { r: 20px; opacity: 0; }
+  13.889%, 100% { r: 20px; opacity: 0; }
 }
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.34% { opacity: var(--flow-peak, 0.9); }
-  6.701% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  8.51%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.852% { opacity: var(--flow-peak, 0.9); }
+  9.259% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.222%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.701% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  16.875%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 2.778% { opacity: 0; }
+  9.259% { opacity: var(--flow-peak, 0.3); }
+  25.926%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.357% { opacity: var(--flow-peak, 0.9); }
-  16.957% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  18.766%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  16.957% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  27.131%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 2.333% { opacity: 0; }
+  7.778% { opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.357% { opacity: var(--flow-peak, 0.9); }
-  11.949% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  13.758%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.949% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.123%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.357% { opacity: var(--flow-peak, 0.9); }
-  8.113% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  8.113% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  18.288%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.357% { opacity: var(--flow-peak, 0.9); }
-  16.957% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  18.766%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  16.957% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  27.131%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.357% { opacity: var(--flow-peak, 0.9); }
-  7.669% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.478%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
-  0%, 2.301% { opacity: 0; }
-  7.669% { opacity: var(--flow-peak, 0.3); }
-  17.844%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 2.333% { opacity: 0; }
+  7.778% { opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  0.95% { opacity: var(--flow-peak, 0.9); }
-  4.748% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  6.557%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-6 { 
-  0%, 1.424% { opacity: 0; }
-  4.748% { opacity: var(--flow-peak, 0.3); }
-  14.922%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-7 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.905% { opacity: var(--flow-peak, 0.9); }
+  9.524% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.487%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-7 { 
+  0%, 2.857% { opacity: 0; }
+  9.524% { opacity: var(--flow-peak, 0.3); }
+  26.19%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-8 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-8 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-9 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-9 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-10 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-10 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  7.778% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-11 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.556% { opacity: var(--flow-peak, 0.9); }
+  7.778% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.741%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-11 { 
+  0%, 2.333% { opacity: 0; }
+  7.778% { opacity: var(--flow-peak, 0.3); }
+  24.444%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  1.357%, 4.748% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  13.566% { filter: var(--ambient-node-base-filter, none); }
+  2.222%, 7.778% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  22.222% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  16.957% { filter: var(--ambient-node-base-filter, none); }
-  18.314%, 21.705% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  30.523% { filter: var(--ambient-node-base-filter, none); }
+  0% { filter: var(--ambient-node-base-filter, none); }
+  2.222%, 7.778% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  22.222% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  24.788% { filter: var(--ambient-node-base-filter, none); }
-  26.145%, 29.536% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  38.354% { filter: var(--ambient-node-base-filter, none); }
+  9.259% { filter: var(--ambient-node-base-filter, none); }
+  11.481%, 17.037% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  31.481% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  33.588% { filter: var(--ambient-node-base-filter, none); }
-  34.945%, 38.336% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  47.154% { filter: var(--ambient-node-base-filter, none); }
+  7.778% { filter: var(--ambient-node-base-filter, none); }
+  10%, 15.556% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  30% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  30.667% { filter: var(--ambient-node-base-filter, none); }
-  32.023%, 35.415% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  44.233% { filter: var(--ambient-node-base-filter, none); }
+  17.407% { filter: var(--ambient-node-base-filter, none); }
+  19.63%, 25.185% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  39.63% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  46.668% { filter: var(--ambient-node-base-filter, none); }
-  48.024%, 51.416% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  60.233% { filter: var(--ambient-node-base-filter, none); }
+  18.889% { filter: var(--ambient-node-base-filter, none); }
+  21.111%, 26.667% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  41.111% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  64.755% { filter: var(--ambient-node-base-filter, none); }
-  66.112%, 69.503% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  78.321% { filter: var(--ambient-node-base-filter, none); }
+  27.037% { filter: var(--ambient-node-base-filter, none); }
+  29.259%, 34.815% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  49.259% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  73.999% { filter: var(--ambient-node-base-filter, none); }
-  75.356%, 78.747% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  87.565% { filter: var(--ambient-node-base-filter, none); }
+  28.519% { filter: var(--ambient-node-base-filter, none); }
+  30.741%, 36.296% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  50.741% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-8 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  30.265% { filter: var(--ambient-node-base-filter, none); }
+  32.487%, 38.042% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  52.487% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-9 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  38.148% { filter: var(--ambient-node-base-filter, none); }
+  40.37%, 45.926% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  60.37% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-10 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  38.148% { filter: var(--ambient-node-base-filter, none); }
+  40.37%, 45.926% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  60.37% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-11 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  47.778% { filter: var(--ambient-node-base-filter, none); }
+  50%, 55.556% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  70% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-12 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  57.407% { filter: var(--ambient-node-base-filter, none); }
+  59.63%, 65.185% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  79.63% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -589,12 +676,12 @@ svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: 0.75px
 svg[data-node-ui] g[data-edge-from] &gt; rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: 0.75px; }
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 3px; }
-:root, svg { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-@media (prefers-color-scheme: light) { :root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; } }
-svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+:root, svg { --bg: #0e0f0c; --grid: #1f2119; --canvas-dot: rgba(242, 243, 236, 0.07); --text: #f2f3ec; --text-muted: #a9ac9e; --text-dim: #7d8072; --text-faint: #93968a; --panel: rgba(27, 29, 21, 0.72); --panel-border: #2a2d22; --lane-fill: rgba(27, 29, 21, 0.4); --lane-stroke: #3a3e30; --arrow: #a9ac9e; --arrow-emphasis: #c8f135; --arrow-security: #e9b872; --arrow-dashed: #9fd3c7; --edge-label: #a9ac9e; --mask: #1b1d15; --frontend-fill: rgba(200, 241, 53, 0.1); --frontend-stroke: #c8f135; --backend-fill: rgba(230, 229, 220, 0.07); --backend-stroke: #e6e5dc; --database-fill: rgba(179, 187, 145, 0.12); --database-stroke: #b3bb91; --cloud-fill: rgba(83, 189, 235, 0.1); --cloud-stroke: #53bdeb; --security-fill: rgba(233, 184, 114, 0.12); --security-stroke: #e9b872; --messagebus-fill: rgba(159, 211, 199, 0.12); --messagebus-stroke: #9fd3c7; --external-fill: rgba(71, 75, 65, 0.35); --external-stroke: #a9ac9e; --toolbar-bg: rgba(27, 29, 21, 0.9); --toolbar-border: #3a3e30; --toolbar-text: #f2f3ec; --toolbar-hover: rgba(42, 45, 34, 0.95); --toolbar-menu-bg: #1b1d15; --reader-accent: #c8f135; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+@media (prefers-color-scheme: light) { :root, svg { --bg: #f2f3ec; --grid: #e3e5d9; --canvas-dot: #dfe2d3; --text: #0e0f0c; --text-muted: #474b41; --text-dim: #6d7064; --text-faint: #59603c; --panel: #fbfbf7; --panel-border: #d8d7cd; --lane-fill: rgba(230, 229, 220, 0.45); --lane-stroke: #bec69d; --arrow: #6d7064; --arrow-emphasis: #2f6b12; --arrow-security: #8a5a12; --arrow-dashed: #005c4b; --edge-label: #474b41; --mask: #fbfbf7; --frontend-fill: rgba(200, 241, 53, 0.28); --frontend-stroke: #2f6b12; --backend-fill: rgba(230, 229, 220, 0.7); --backend-stroke: #474b41; --database-fill: rgba(179, 187, 145, 0.28); --database-stroke: #59603c; --cloud-fill: rgba(83, 189, 235, 0.16); --cloud-stroke: #1d6a8c; --security-fill: rgba(233, 184, 114, 0.24); --security-stroke: #8a5a12; --messagebus-fill: rgba(159, 211, 199, 0.32); --messagebus-stroke: #005c4b; --external-fill: rgba(169, 172, 158, 0.2); --external-stroke: #6d7064; --toolbar-bg: rgba(251, 251, 247, 0.94); --toolbar-border: #d8d7cd; --toolbar-text: #474b41; --toolbar-hover: #ffffff; --toolbar-menu-bg: #fbfbf7; --reader-accent: #2f6b12; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; } }
+svg[data-theme="light"] { --bg: #f2f3ec; --grid: #e3e5d9; --canvas-dot: #dfe2d3; --text: #0e0f0c; --text-muted: #474b41; --text-dim: #6d7064; --text-faint: #59603c; --panel: #fbfbf7; --panel-border: #d8d7cd; --lane-fill: rgba(230, 229, 220, 0.45); --lane-stroke: #bec69d; --arrow: #6d7064; --arrow-emphasis: #2f6b12; --arrow-security: #8a5a12; --arrow-dashed: #005c4b; --edge-label: #474b41; --mask: #fbfbf7; --frontend-fill: rgba(200, 241, 53, 0.28); --frontend-stroke: #2f6b12; --backend-fill: rgba(230, 229, 220, 0.7); --backend-stroke: #474b41; --database-fill: rgba(179, 187, 145, 0.28); --database-stroke: #59603c; --cloud-fill: rgba(83, 189, 235, 0.16); --cloud-stroke: #1d6a8c; --security-fill: rgba(233, 184, 114, 0.24); --security-stroke: #8a5a12; --messagebus-fill: rgba(159, 211, 199, 0.32); --messagebus-stroke: #005c4b; --external-fill: rgba(169, 172, 158, 0.2); --external-stroke: #6d7064; --toolbar-bg: rgba(251, 251, 247, 0.94); --toolbar-border: #d8d7cd; --toolbar-text: #474b41; --toolbar-hover: #ffffff; --toolbar-menu-bg: #fbfbf7; --reader-accent: #2f6b12; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
+svg[data-theme="dark"] { --bg: #0e0f0c; --grid: #1f2119; --canvas-dot: rgba(242, 243, 236, 0.07); --text: #f2f3ec; --text-muted: #a9ac9e; --text-dim: #7d8072; --text-faint: #93968a; --panel: rgba(27, 29, 21, 0.72); --panel-border: #2a2d22; --lane-fill: rgba(27, 29, 21, 0.4); --lane-stroke: #3a3e30; --arrow: #a9ac9e; --arrow-emphasis: #c8f135; --arrow-security: #e9b872; --arrow-dashed: #9fd3c7; --edge-label: #a9ac9e; --mask: #1b1d15; --frontend-fill: rgba(200, 241, 53, 0.1); --frontend-stroke: #c8f135; --backend-fill: rgba(230, 229, 220, 0.07); --backend-stroke: #e6e5dc; --database-fill: rgba(179, 187, 145, 0.12); --database-stroke: #b3bb91; --cloud-fill: rgba(83, 189, 235, 0.1); --cloud-stroke: #53bdeb; --security-fill: rgba(233, 184, 114, 0.12); --security-stroke: #e9b872; --messagebus-fill: rgba(159, 211, 199, 0.12); --messagebus-stroke: #9fd3c7; --external-fill: rgba(71, 75, 65, 0.35); --external-stroke: #a9ac9e; --toolbar-bg: rgba(27, 29, 21, 0.9); --toolbar-border: #3a3e30; --toolbar-text: #f2f3ec; --toolbar-hover: rgba(42, 45, 34, 0.95); --toolbar-menu-bg: #1b1d15; --reader-accent: #c8f135; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="926" height="1024" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="808" height="1466" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -960,7 +1047,7 @@ The Atlas 3D view includes the unmodified minified build of
 License. It is embedded in the analysis page and runs only when Atlas 3D is
 opened. The complete license is preserved in
 `modules/code-analysis/overlay/vendor/THREE-LICENSE.txt` in the packaged Skill.</metadata>
-        <title id="archify-diagram-title">Mariana · Implementado</title>
+        <title id="archify-diagram-title">Mariana en la app y la web · el paciente en WhatsApp</title>
         <desc id="archify-diagram-description">Un diagrama de flujo de trabajo generado por Archify.</desc>
         <!-- Definitions -->
         <defs>
@@ -1006,26 +1093,8 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 01 · Mariana preautorizada</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / 02 · Mismo chat de Mariana · live</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / 03 · Clic explícito</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="424" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="446" class="t-muted" font-size="10" font-weight="600">04 / 04 · Regresa a WhatsApp</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="40" y="548" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="570" class="t-muted" font-size="10" font-weight="600">05 / 05 · Comandos con grant activo</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-5" x="40" y="672" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="694" class="t-muted" font-size="10" font-weight="600">06 / 06 · Un único chat de paciente</text>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-6" x="40" y="796" width="858" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="818" class="t-muted" font-size="10" font-weight="600">07 / 07 · Mariana termina o vuelve a entrar</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="752" height="1290" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / Mariana en la app o la web; el paciente en WhatsApp</text>
 
         <!-- Phase headers -->
 
@@ -1034,137 +1103,260 @@ opened. The complete license is preserved in
 
 
         <!-- Edge paths -->
-        <path data-edge-from="recibir" data-edge-to="clic" data-edge-key="0" data-edge-id="abrir" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="76,243;47,243;47,367;66,367" d="M 76 243 L 55 243 Q 47 243 47 251 L 47 359 Q 47 367 55 367 L 66 367" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="pedir" data-edge-to="responder" data-edge-label="Un chat autorizado" data-edge-key="1" data-edge-id="mismo-chat" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="200,615;910,615;910,739;184,739" d="M 200 615 L 902 615 Q 910 615 910 623 L 910 731 Q 910 739 902 739 L 184 739" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="portal" data-edge-to="pedir" data-edge-label="Vuelve al mismo chat" data-edge-key="2" data-edge-id="plantillas" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="52,498;36,498;36,668;128,668;128,641" d="M 52 498 L 44 498 Q 36 498 36 506 L 36 660 Q 36 668 44 668 L 120 668 Q 128 668 128 660 L 128 641" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="responder" data-edge-to="salir" data-edge-label="Mariana ve la respuesta" data-edge-key="3" data-edge-id="revisar" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="128,765;128,786;32,786;32,863;48,863" d="M 128 765 L 128 778 Q 128 786 120 786 L 40 786 Q 32 786 32 794 L 32 855 Q 32 863 40 863 L 48 863" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="entrar" data-edge-to="recibir" data-edge-label="Autorizada" data-edge-key="4" data-edge-id="solicitud" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="180,119;910,119;910,243;180,243" d="M 180 119 L 902 119 Q 910 119 910 127 L 910 235 Q 910 243 902 243 L 180 243" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="clic" data-edge-to="portal" data-edge-label="Vigente y sin usar" data-edge-key="5" data-edge-id="valido" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="128,393;128,414;36,414;36,484;52,484" d="M 128 393 L 128 406 Q 128 414 120 414 L 44 414 Q 36 414 36 422 L 36 476 Q 36 484 44 484 L 52 484" class="a-security" data-animate="edge" style="--step: 2;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="clic" data-edge-to="otro" data-edge-label="Sin cupo o inválido" data-edge-key="6" data-edge-id="vencido" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="190,367;299.2,367" d="M 190 367 L 299.2 367" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="alma" data-edge-to="pide" data-edge-label="Cómo habla" data-edge-key="0" data-edge-id="e-alma" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="326,562;186,562" d="M 326 562 L 186 562" class="a-dashed" data-animate="edge" style="--step: 9;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="codigo" data-edge-to="alta" data-edge-label="Número sin cuenta" data-edge-key="1" data-edge-id="e-alta" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,138;134,236" d="M 134 138 L 134 236" class="a-security" data-animate="edge" style="--step: 0;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="alta" data-edge-to="banco" data-edge-label="Activa la cuenta" data-edge-key="2" data-edge-id="e-banco" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,288;134,386" d="M 134 288 L 134 386" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="verifica" data-edge-to="yacayo" data-edge-label="Ambas pruebas" data-edge-key="3" data-edge-id="e-cae" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,1188;134,1286" d="M 134 1188 L 134 1286" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="banco" data-edge-to="calendario" data-edge-label="Opcional" data-edge-key="4" data-edge-id="e-cal" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="206,412;298,412" d="M 206 412 L 298 412" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="apartar" data-edge-to="cambio" data-edge-label="Quiere moverla" data-edge-key="5" data-edge-id="e-cambio" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="216,862;318,862" d="M 216 862 L 318 862" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="aprueba" data-edge-to="apartar" data-edge-label="Worker ejecuta" data-edge-key="6" data-edge-id="e-ejecuta" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,738;134,836" d="M 134 738 L 134 836" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="aprueba" data-edge-to="rechaza" data-edge-label="No" data-edge-key="7" data-edge-id="e-no" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="182,712;326,712" d="M 182 712 L 326 712" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="apartar" data-edge-to="paga" data-edge-label="Elige y recibe el cobro" data-edge-key="8" data-edge-id="e-paga" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,888;134,986" d="M 134 888 L 134 986" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="banco" data-edge-to="pide" data-edge-label="Lista para operar" data-edge-key="9" data-edge-id="e-pide" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,438;134,536" d="M 134 438 L 134 536" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="pide" data-edge-to="aprueba" data-edge-label="Propone un plan" data-edge-key="10" data-edge-id="e-plan" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,588;134,686" d="M 134 588 L 134 686" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="paga" data-edge-to="verifica" data-edge-label="pey avisa" data-edge-key="11" data-edge-id="e-verifica" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,1038;134,1136" d="M 134 1038 L 134 1136" class="a-security" data-animate="edge" style="--step: 6;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
 
         <!-- Nodes -->
-        <g id="node-entrar" data-node-id="entrar" data-node-label="Escribe «Entrar»" tabindex="0" role="button" aria-label="Enfocar Escribe «Entrar», Al WhatsApp del negocio, 01 · Mariana preautorizada" aria-pressed="false" data-node-kind="external" data-node-sublabel="Al WhatsApp del negocio" data-node-context="01 · Mariana preautorizada">
-          <title>Escribe «Entrar» · Al WhatsApp del negocio · 01 · Mariana preautorizada</title>
-          <rect x="76" y="93" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="76" y="93" width="104" height="52" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(82 99) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+        <g id="node-alta" data-node-id="alta" data-node-label="Alta del consultorio" tabindex="0" role="button" aria-label="Enfocar Alta del consultorio, Datos y CLABE · confirmar, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Datos y CLABE · confirmar" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Alta del consultorio · Datos y CLABE · confirmar · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="68" y="236" width="132" height="52" rx="8" class="c-mask"/>
+          <rect x="68" y="236" width="132" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(74 242) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="128" y="124" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Escribe «Entrar»</text>
-          <text x="128" y="137.3" class="t-muted" font-size="6.9" text-anchor="middle">Al WhatsApp del negocio</text>
+          <text data-node-label="" x="134" y="267.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Alta del consultorio</text>
+          <text x="134" y="282.1" class="t-muted" font-size="8" text-anchor="middle">Datos y CLABE · confirmar</text>
         </g>
 
-        <g id="node-recibir" data-node-id="recibir" data-node-label="Recibe su enlace" tabindex="0" role="button" aria-label="Enfocar Recibe su enlace, Un uso · vence en 10 min, 02 · Mismo chat de Mariana · live" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Un uso · vence en 10 min" data-node-context="02 · Mismo chat de Mariana · live">
-          <title>Recibe su enlace · Un uso · vence en 10 min · 02 · Mismo chat de Mariana · live</title>
-          <rect x="76" y="217" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="76" y="217" width="104" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(82 223) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="plantillas.html" aria-label="Plantilla: aparta tu cita">
+                <g id="node-apartar" data-node-id="apartar" data-node-label="Plantilla: aparta tu cita" tabindex="0" role="button" aria-label="Enfocar Plantilla: aparta tu cita, Elige anticipo o total, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Elige anticipo o total" data-node-context="Mariana en la app o la web; el paciente en WhatsApp" data-node-drilldowns="[{&quot;href&quot;:&quot;plantillas.html&quot;,&quot;label&quot;:&quot;Plantilla: aparta tu cita&quot;}]">
+          <title>Plantilla: aparta tu cita · Elige anticipo o total · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="52" y="836" width="164" height="52" rx="8" class="c-mask"/>
+          <rect x="52" y="836" width="164" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(58 842) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="128" y="248" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Recibe su enlace</text>
-          <text x="128" y="261" class="t-muted" font-size="6.6" text-anchor="middle">Un uso · vence en 10 min</text>
+          <text data-node-label="" x="134" y="867.5" class="t-primary" font-size="10.4" font-weight="600" text-anchor="middle">Plantilla: aparta tu cita</text>
+          <text x="134" y="882.3" class="t-muted" font-size="8" text-anchor="middle">Elige anticipo o total</text>
+          <g class="archify-drilldown-mark" transform="translate(205 877)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
+        </g>
+        </a>
 
-        <g id="node-clic" data-node-id="clic" data-node-label="Entrar a mi empresa" tabindex="0" role="button" aria-label="Enfocar Entrar a mi empresa, Abre la página y pulsa, 03 · Clic explícito" aria-pressed="false" data-node-kind="security" data-node-sublabel="Abre la página y pulsa" data-node-context="03 · Clic explícito">
-          <title>Entrar a mi empresa · Abre la página y pulsa · 03 · Clic explícito</title>
-          <rect x="66" y="341" width="124" height="52" rx="8" class="c-mask"/>
-          <rect x="66" y="341" width="124" height="52" rx="8" class="c-security" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(72 347) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="plan.html" aria-label="Aprueba el plan">
+                <g id="node-aprueba" data-node-id="aprueba" data-node-label="Aprueba el plan" tabindex="0" role="button" aria-label="Enfocar Aprueba el plan, Todo, algunos pasos o no, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="security" data-node-sublabel="Todo, algunos pasos o no" data-node-context="Mariana en la app o la web; el paciente en WhatsApp" data-node-drilldowns="[{&quot;href&quot;:&quot;plan.html&quot;,&quot;label&quot;:&quot;Aprueba el plan&quot;}]">
+          <title>Aprueba el plan · Todo, algunos pasos o no · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="86" y="686" width="96" height="52" rx="8" class="c-mask"/>
+          <rect x="86" y="686" width="96" height="52" rx="8" class="c-security" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(92 692) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="128" y="372.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">Entrar a mi empresa</text>
-          <text x="128" y="386.9" class="t-muted" font-size="8" text-anchor="middle">Abre la página y pulsa</text>
+          <text data-node-label="" x="134" y="716.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Aprueba el plan</text>
+          <text x="134" y="729" class="t-muted" font-size="6.1" text-anchor="middle">Todo, algunos pasos o no</text>
+          <g class="archify-drilldown-mark" transform="translate(171 727)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
         </g>
+        </g>
+        </a>
 
-        <g id="node-otro" data-node-id="otro" data-node-label="Espera o pide otro" tabindex="0" role="button" aria-label="Enfocar Espera o pide otro, Según el aviso del portal, 03 · Clic explícito" aria-pressed="false" data-node-kind="external" data-node-sublabel="Según el aviso del portal" data-node-context="03 · Clic explícito">
-          <title>Espera o pide otro · Según el aviso del portal · 03 · Clic explícito</title>
-          <rect x="299.2" y="341" width="120" height="52" rx="8" class="c-mask"/>
-          <rect x="299.2" y="341" width="120" height="52" rx="8" class="c-external" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="waiting" class="semantic-sigil s-external" transform="translate(305.2 347) scale(0.6875)">
-            <path d="M4 2.5h8M4 13.5h8M5 3c0 2.8 2 3.2 3 5-1 1.8-3 2.2-3 5M11 3c0 2.8-2 3.2-3 5 1 1.8 3 2.2 3 5"/>
+        <g id="node-banco" data-node-id="banco" data-node-label="Cuenta bancaria" tabindex="0" role="button" aria-label="Enfocar Cuenta bancaria, El worker la registra en pey, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="El worker la registra en pey" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Cuenta bancaria · El worker la registra en pey · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="62" y="386" width="144" height="52" rx="8" class="c-mask"/>
+          <rect x="62" y="386" width="144" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(68 392) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="359.2" y="372.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Espera o pide otro</text>
-          <text x="359.2" y="386.4" class="t-muted" font-size="7.4" text-anchor="middle">Según el aviso del portal</text>
+          <text data-node-label="" x="134" y="407" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cuenta bancaria</text>
+          <text x="134" y="424" class="t-muted" font-size="8" text-anchor="middle">El worker la registra en pey</text>
         </g>
 
-        <g id="node-portal" data-node-id="portal" data-node-label="Web autentica y termina" tabindex="0" role="button" aria-label="Enfocar Web autentica y termina, Grant de hasta 8 horas, 04 · Regresa a WhatsApp" aria-pressed="false" data-node-kind="security" data-node-sublabel="Grant de hasta 8 horas" data-node-context="04 · Regresa a WhatsApp">
-          <title>Web autentica y termina · Grant de hasta 8 horas · 04 · Regresa a WhatsApp</title>
-          <rect x="52" y="465" width="152" height="52" rx="8" class="c-mask"/>
-          <rect x="52" y="465" width="152" height="52" rx="8" class="c-security" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(58 471) scale(0.6875)">
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="acceso.html" aria-label="Teléfono y código">
+                <g id="node-codigo" data-node-id="codigo" data-node-label="Teléfono y código" tabindex="0" role="button" aria-label="Enfocar Teléfono y código, 6 dígitos por WhatsApp, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="security" data-node-sublabel="6 dígitos por WhatsApp" data-node-context="Mariana en la app o la web; el paciente en WhatsApp" data-node-drilldowns="[{&quot;href&quot;:&quot;acceso.html&quot;,&quot;label&quot;:&quot;Teléfono y código&quot;}]">
+          <title>Teléfono y código · 6 dígitos por WhatsApp · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="78" y="86" width="112" height="52" rx="8" class="c-mask"/>
+          <rect x="78" y="86" width="112" height="52" rx="8" class="c-security" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-security" transform="translate(84 92) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" x="134" y="117.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">Teléfono y código</text>
+          <text x="134" y="131.6" class="t-muted" font-size="7.8" text-anchor="middle">6 dígitos por WhatsApp</text>
+          <g class="archify-drilldown-mark" transform="translate(179 127)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+        </a>
+
+        <g id="node-paga" data-node-id="paga" data-node-label="Paga en su banco" tabindex="0" role="button" aria-label="Enfocar Paga en su banco, Push o QR CoDi, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="external" data-node-sublabel="Push o QR CoDi" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Paga en su banco · Push o QR CoDi · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="82" y="986" width="104" height="52" rx="8" class="c-mask"/>
+          <rect x="82" y="986" width="104" height="52" rx="8" class="c-external" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(88 992) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" x="134" y="1017" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Paga en su banco</text>
+          <text x="134" y="1031.6" class="t-muted" font-size="8" text-anchor="middle">Push o QR CoDi</text>
+        </g>
+
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="plan.html" aria-label="Pide a su equipo">
+                <g id="node-pide" data-node-id="pide" data-node-label="Pide a su equipo" tabindex="0" role="button" aria-label="Enfocar Pide a su equipo, Chat o formulario, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Chat o formulario" data-node-context="Mariana en la app o la web; el paciente en WhatsApp" data-node-drilldowns="[{&quot;href&quot;:&quot;plan.html&quot;,&quot;label&quot;:&quot;Pide a su equipo&quot;}]">
+          <title>Pide a su equipo · Chat o formulario · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="82" y="536" width="104" height="52" rx="8" class="c-mask"/>
+          <rect x="82" y="536" width="104" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(88 542) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" x="134" y="567" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Pide a su equipo</text>
+          <text x="134" y="581.6" class="t-muted" font-size="8" text-anchor="middle">Chat o formulario</text>
+          <g class="archify-drilldown-mark" transform="translate(175 577)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+        </a>
+
+<a class="archify-drilldown-link" data-archify-drilldown="1" href="cobro.html" aria-label="Webhook firmado + GET PAID">
+                <g id="node-verifica" data-node-id="verifica" data-node-label="Webhook firmado + GET PAID" tabindex="0" role="button" aria-label="Enfocar Webhook firmado + GET PAID, Id, monto y tipo coinciden, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="security" data-node-sublabel="Id, monto y tipo coinciden" data-node-context="Mariana en la app o la web; el paciente en WhatsApp" data-node-drilldowns="[{&quot;href&quot;:&quot;cobro.html&quot;,&quot;label&quot;:&quot;Webhook firmado + GET PAID&quot;}]">
+          <title>Webhook firmado + GET PAID · Id, monto y tipo coinciden · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="48" y="1136" width="172" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="1136" width="172" height="52" rx="8" class="c-security" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(54 1142) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="128" y="496.5" class="t-primary" font-size="10.4" font-weight="600" text-anchor="middle">Web autentica y termina</text>
-          <text x="128" y="511.3" class="t-muted" font-size="8" text-anchor="middle">Grant de hasta 8 horas</text>
+          <text data-node-label="" x="134" y="1167.6" class="t-primary" font-size="10.5" font-weight="600" text-anchor="middle">Webhook firmado + GET PAID</text>
+          <text x="134" y="1182.4" class="t-muted" font-size="8" text-anchor="middle">Id, monto y tipo coinciden</text>
+          <g class="archify-drilldown-mark" transform="translate(209 1177)" aria-hidden="true">
+          <circle r="6" class="archify-drilldown-mark-disc"/>
+          <path d="M-1.8 -1.6 L2.4 0 L-1.8 1.6" fill="none" class="archify-drilldown-mark-arrow"/>
+        </g>
+        </g>
+        </a>
+
+        <g id="node-yacayo" data-node-id="yacayo" data-node-label="«¡Ya cayó!»" tabindex="0" role="button" aria-label="Enfocar «¡Ya cayó!», Push y SSE a Mariana, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Push y SSE a Mariana" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>«¡Ya cayó!» · Push y SSE a Mariana · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="88" y="1286" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="88" y="1286" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(94 1292) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" x="134" y="1318.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">«¡Ya cayó!»</text>
+          <text x="134" y="1331.9" class="t-muted" font-size="7" text-anchor="middle">Push y SSE a Mariana</text>
         </g>
 
-        <g id="node-pedir" data-node-id="pedir" data-node-label="Envía comandos al chat" tabindex="0" role="button" aria-label="Enfocar Envía comandos al chat, Uso · Recordatorio · Confirmación, 05 · Comandos con grant activo" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Uso · Recordatorio · Confirmación" data-node-context="05 · Comandos con grant activo">
-          <title>Envía comandos al chat · Uso · Recordatorio · Confirmación · 05 · Comandos con grant activo</title>
-          <rect x="56" y="589" width="144" height="52" rx="8" class="c-mask"/>
-          <rect x="56" y="589" width="144" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(62 595) scale(0.6875)">
+        <g id="node-alma" data-node-id="alma" data-node-label="Alma del equipo" tabindex="0" role="button" aria-label="Enfocar Alma del equipo, Propuesto · en PR, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="external" data-node-sublabel="Propuesto · en PR" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Alma del equipo · Propuesto · en PR · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="326" y="536" width="96" height="52" rx="8" class="c-mask"/>
+          <rect x="326" y="536" width="96" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(332 542) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" x="374" y="566.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Alma del equipo</text>
+          <text x="374" y="581.3" class="t-muted" font-size="8" text-anchor="middle">Propuesto · en PR</text>
+        </g>
+
+        <g id="node-calendario" data-node-id="calendario" data-node-label="Conecta Google Calendar" tabindex="0" role="button" aria-label="Enfocar Conecta Google Calendar, connect → Google → complete, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="connect → Google → complete" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Conecta Google Calendar · connect → Google → complete · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="298" y="386" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="298" y="386" width="152" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="calendar" class="semantic-sigil s-cloud" transform="translate(304 392) scale(0.6875)">
+            <rect x="2" y="3.5" width="12" height="10.5" rx="2"/><path d="M5 2v3M11 2v3M2 7h12M5 10h2M9 10h2"/>
+          </g>
+          <text data-node-label="" x="374" y="417.5" class="t-primary" font-size="10.4" font-weight="600" text-anchor="middle">Conecta Google Calendar</text>
+          <text x="374" y="432.3" class="t-muted" font-size="8" text-anchor="middle">connect → Google → complete</text>
+        </g>
+
+        <g id="node-cambio" data-node-id="cambio" data-node-label="Pide otro horario" tabindex="0" role="button" aria-label="Enfocar Pide otro horario, Mariana aprueba en la app, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="Mariana aprueba en la app" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Pide otro horario · Mariana aprueba en la app · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="318" y="836" width="112" height="52" rx="8" class="c-mask"/>
+          <rect x="318" y="836" width="112" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(324 842) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="128" y="620.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Envía comandos al chat</text>
-          <text x="128" y="633.7" class="t-muted" font-size="6.8" text-anchor="middle">Uso · Recordatorio · Confirmación</text>
+          <text data-node-label="" x="374" y="867.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">Pide otro horario</text>
+          <text x="374" y="880.6" class="t-muted" font-size="6.9" text-anchor="middle">Mariana aprueba en la app</text>
         </g>
 
-        <g id="node-responder" data-node-id="responder" data-node-label="Paciente responde" tabindex="0" role="button" aria-label="Enfocar Paciente responde, Sin sesión · mismo chat, 06 · Un único chat de paciente" aria-pressed="false" data-node-kind="external" data-node-sublabel="Sin sesión · mismo chat" data-node-context="06 · Un único chat de paciente">
-          <title>Paciente responde · Sin sesión · mismo chat · 06 · Un único chat de paciente</title>
-          <rect x="72" y="713" width="112" height="52" rx="8" class="c-mask"/>
-          <rect x="72" y="713" width="112" height="52" rx="8" class="c-external" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(78 719) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+        <g id="node-rechaza" data-node-id="rechaza" data-node-label="Rechaza o vence" tabindex="0" role="button" aria-label="Enfocar Rechaza o vence, No se ejecuta nada, Mariana en la app o la web; el paciente en WhatsApp" aria-pressed="false" data-node-kind="external" data-node-sublabel="No se ejecuta nada" data-node-context="Mariana en la app o la web; el paciente en WhatsApp">
+          <title>Rechaza o vence · No se ejecuta nada · Mariana en la app o la web; el paciente en WhatsApp</title>
+          <rect x="326" y="686" width="96" height="52" rx="8" class="c-mask"/>
+          <rect x="326" y="686" width="96" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(332 692) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="128" y="744.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">Paciente responde</text>
-          <text x="128" y="758.3" class="t-muted" font-size="7.5" text-anchor="middle">Sin sesión · mismo chat</text>
-        </g>
-
-        <g id="node-salir" data-node-id="salir" data-node-label="Última respuesta · Salir" tabindex="0" role="button" aria-label="Enfocar Última respuesta · Salir, Texto de vuelta a Mariana, 07 · Mariana termina o vuelve a entrar" aria-pressed="false" data-node-kind="security" data-node-sublabel="Texto de vuelta a Mariana" data-node-context="07 · Mariana termina o vuelve a entrar">
-          <title>Última respuesta · Salir · Texto de vuelta a Mariana · 07 · Mariana termina o vuelve a entrar</title>
-          <rect x="48" y="837" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="48" y="837" width="160" height="52" rx="8" class="c-security" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(54 843) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" x="128" y="868.6" class="t-primary" font-size="10.5" font-weight="600" text-anchor="middle">Última respuesta · Salir</text>
-          <text x="128" y="883.4" class="t-muted" font-size="8" text-anchor="middle">Texto de vuelta a Mariana</text>
+          <text data-node-label="" x="374" y="716.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Rechaza o vence</text>
+          <text x="374" y="731.3" class="t-muted" font-size="8" text-anchor="middle">No se ejecuta nada</text>
         </g>
 
         <!-- Edge labels -->
-
-        <g data-edge-from="pedir" data-edge-to="responder" data-edge-label="Un chat autorizado" data-edge-key="1" data-edge-id="mismo-chat">
-          <rect x="498.8" y="719" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="547" y="729" class="t-edge-emphasis" font-size="8" text-anchor="middle">Un chat autorizado</text>
+        <g data-edge-from="alma" data-edge-to="pide" data-edge-label="Cómo habla" data-edge-key="0" data-edge-id="e-alma">
+          <rect x="227" y="542" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="256" y="552" class="t-edge-dashed" font-size="8" text-anchor="middle">Cómo habla</text>
         </g>
-        <g data-edge-from="portal" data-edge-to="pedir" data-edge-label="Vuelve al mismo chat" data-edge-key="2" data-edge-id="plantillas">
-          <rect x="29" y="648" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="82" y="658" class="t-muted" font-size="8" text-anchor="middle">Vuelve al mismo chat</text>
+        <g data-edge-from="codigo" data-edge-to="alta" data-edge-label="Número sin cuenta" data-edge-key="1" data-edge-id="e-alta">
+          <rect x="88.2" y="177" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="187" class="t-edge-security" font-size="8" text-anchor="middle">Número sin cuenta</text>
         </g>
-        <g data-edge-from="responder" data-edge-to="salir" data-edge-label="Mariana ve la respuesta" data-edge-key="3" data-edge-id="revisar">
-          <rect x="19.800000000000004" y="766" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="80" y="776" class="t-muted" font-size="8" text-anchor="middle">Mariana ve la respuesta</text>
+        <g data-edge-from="alta" data-edge-to="banco" data-edge-label="Activa la cuenta" data-edge-key="2" data-edge-id="e-banco">
+          <rect x="90.6" y="327" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="337" class="t-muted" font-size="8" text-anchor="middle">Activa la cuenta</text>
         </g>
-        <g data-edge-from="entrar" data-edge-to="recibir" data-edge-label="Autorizada" data-edge-key="4" data-edge-id="solicitud">
-          <rect x="516" y="99" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="545" y="109" class="t-edge-emphasis" font-size="8" text-anchor="middle">Autorizada</text>
+        <g data-edge-from="verifica" data-edge-to="yacayo" data-edge-label="Ambas pruebas" data-edge-key="3" data-edge-id="e-cae">
+          <rect x="97.8" y="1227" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="1237" class="t-edge-emphasis" font-size="8" text-anchor="middle">Ambas pruebas</text>
         </g>
-        <g data-edge-from="clic" data-edge-to="portal" data-edge-label="Vigente y sin usar" data-edge-key="5" data-edge-id="valido">
-          <rect x="33.800000000000004" y="394" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="82" y="404" class="t-edge-security" font-size="8" text-anchor="middle">Vigente y sin usar</text>
+        <g data-edge-from="banco" data-edge-to="calendario" data-edge-label="Opcional" data-edge-key="4" data-edge-id="e-cal">
+          <rect x="227.8" y="392" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="252" y="402" class="t-muted" font-size="8" text-anchor="middle">Opcional</text>
         </g>
-        <g data-edge-from="clic" data-edge-to="otro" data-edge-label="Sin cupo o inválido" data-edge-key="6" data-edge-id="vencido">
-          <rect x="194" y="347" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="244.6" y="357" class="t-edge-dashed" font-size="8" text-anchor="middle">Sin cupo o inválido</text>
+        <g data-edge-from="apartar" data-edge-to="cambio" data-edge-label="Quiere moverla" data-edge-key="5" data-edge-id="e-cambio">
+          <rect x="228.4" y="842" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="267" y="852" class="t-edge-dashed" font-size="8" text-anchor="middle">Quiere moverla</text>
+        </g>
+        <g data-edge-from="aprueba" data-edge-to="apartar" data-edge-label="Worker ejecuta" data-edge-key="6" data-edge-id="e-ejecuta">
+          <rect x="95.4" y="777" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="787" class="t-edge-emphasis" font-size="8" text-anchor="middle">Worker ejecuta</text>
+        </g>
+        <g data-edge-from="aprueba" data-edge-to="rechaza" data-edge-label="No" data-edge-key="7" data-edge-id="e-no">
+          <rect x="239" y="692" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="254" y="702" class="t-edge-dashed" font-size="8" text-anchor="middle">No</text>
+        </g>
+        <g data-edge-from="apartar" data-edge-to="paga" data-edge-label="Elige y recibe el cobro" data-edge-key="8" data-edge-id="e-paga">
+          <rect x="73.80000000000001" y="927" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="937" class="t-muted" font-size="8" text-anchor="middle">Elige y recibe el cobro</text>
+        </g>
+        <g data-edge-from="banco" data-edge-to="pide" data-edge-label="Lista para operar" data-edge-key="9" data-edge-id="e-pide">
+          <rect x="88.2" y="477" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="487" class="t-muted" font-size="8" text-anchor="middle">Lista para operar</text>
+        </g>
+        <g data-edge-from="pide" data-edge-to="aprueba" data-edge-label="Propone un plan" data-edge-key="10" data-edge-id="e-plan">
+          <rect x="93" y="627" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="637" class="t-edge-emphasis" font-size="8" text-anchor="middle">Propone un plan</text>
+        </g>
+        <g data-edge-from="paga" data-edge-to="verifica" data-edge-label="pey avisa" data-edge-key="11" data-edge-id="e-verifica">
+          <rect x="107.4" y="1077" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="134" y="1087" class="t-edge-security" font-size="8" text-anchor="middle">pey avisa</text>
         </g>
 
         <!-- Legend -->

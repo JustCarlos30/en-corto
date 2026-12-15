@@ -2,30 +2,183 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "En Corto · Arquitectura implementada",
+    "title": "En Corto · Arquitectura (app y web por API v1)",
     "locale": "es",
     "quality_profile": "showcase",
     "output": "docs/archify/sistema.html",
     "parentHref": "index.html"
   },
-  "layout": { "mode": "auto" },
+  "layout": {
+    "mode": "auto"
+  },
   "components": [
-    { "id": "portal", "type": "frontend", "label": "Web de acceso", "sublabel": "Solo autenticación", "href": "mariana.html", "explanation": "Mariana canjea con clic un enlace de un uso (10 min), obtiene sesión/grant de hasta 8 h y regresa al chat. Solo /acceso, /auth/me, /auth/exchange y /auth/logout; sin métricas ni botones operativos. Las rutas operativas de empresa responden 404 incluso con cookie." },
-    { "id": "canal", "type": "external", "label": "WhatsApp · Kapso", "sublabel": "Canal externo", "href": "plantillas.html", "explanation": "Una operadora autorizada puede pedir acceso. El paciente de prueba puede responder sin convertirse en operador. El envío real de plantillas exige un número de producción y plantillas aprobadas." },
-    { "id": "api", "type": "backend", "label": "API", "sublabel": "Autentica y encola", "href": "acceso.html", "explanation": "Verifica Kapso firmado y directorio; Entrar solicita enlace. Uso, Recordatorio, Confirmación, Última respuesta, Ayuda y Salir se encolan en operator_chat_commands con messageKey único y grant del mismo operador/empresa/modo o null. El laboratorio HTTP preview sin empresa permanece separado." },
-    { "id": "mongo", "type": "database", "label": "MongoDB", "sublabel": "Estado y cola", "href": "datos.html", "explanation": "Almacena solicitudes de acceso, trabajos de plantilla y respuestas únicas. El conteo se deriva de los registros de la empresa y del modo seleccionados por el servidor." },
-    { "id": "worker", "type": "backend", "label": "Worker", "sublabel": "Ejecuta y responde", "explanation": "Revalida grant y directorio antes de ejecutar o divulgar. Sin grant pide Entrar y repetir: un acceso posterior nunca habilita el comando anterior. Envía texto a la operadora y plantilla live solo al paciente configurado. Preview genera salida local sin red; envío ambiguo sin reintento automático." }
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App móvil",
+      "sublabel": "Expo · la profesional",
+      "href": "mariana.html",
+      "explanation": "Cliente de la API v1 sin reglas de negocio (en-corto-mobile). Entra con teléfono y código, recibe eventos por SSE y avisos push de Expo. Implementado, apagado en producción: con API_V1=off, /v1 responde 404."
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Dashboard web",
+      "sublabel": "React · /app/",
+      "href": "mariana.html",
+      "explanation": "Mismo contrato que la app (en-corto-dashboard), servido desde un bucket privado en /app/* del mismo origen que la API. Formularios y chat solo proponen planes; nunca crean un cobro directo."
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "/v1 · webhooks",
+      "href": "acceso.html",
+      "explanation": "Autentica con tokens bearer opacos, valida y encola: planes, chat, pedidos de cancelación y código de acceso. Recibe los webhooks firmados de Kapso y pey. Su rol de Atlas no puede escribir payment_charges (D11). Sirve /v1/events (SSE) leyendo el outbox."
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "MongoDB",
+      "sublabel": "Estado y outbox",
+      "href": "datos.html",
+      "explanation": "Única vía entre api y worker: planes, chat, cobros, pacientes, sesiones y el outbox app_events. Cada consultorio se abre con su businessId."
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "Ejecuta lo aprobado",
+      "href": "plan.html",
+      "explanation": "Corre el planificador (un solo asistente con herramientas), ejecuta los pasos aprobados, crea cobros en pey, escribe al paciente por WhatsApp, manda push por Expo y usa el calendario por MCP. Revalida antes de cada efecto."
+    },
+    {
+      "id": "kapso",
+      "type": "messagebus",
+      "label": "WhatsApp · Kapso",
+      "sublabel": "Solo paciente",
+      "href": "plantillas.html",
+      "explanation": "Plantillas y mensajes del paciente dentro de la ventana de 24 h. A la profesional solo le llegan dos plantillas: el código de acceso y, opcional, «¡Ya cayó!»."
+    },
+    {
+      "id": "pey",
+      "type": "cloud",
+      "label": "pey · CoDi",
+      "sublabel": "Push, QR y CLABE",
+      "href": "cobro.html",
+      "explanation": "El worker crea el cobro CoDi (push o QR) y registra la CLABE de la profesional. pey avisa por webhook firmado y el servidor vuelve a consultar la transacción antes de contar el pago."
+    },
+    {
+      "id": "google",
+      "type": "cloud",
+      "label": "Google Calendar",
+      "sublabel": "OAuth · MCP",
+      "explanation": "La profesional conecta su calendario desde la app o la web (connect → Google → complete). El worker lo lee y crea eventos aprobados por MCP, con una lista fija de herramientas."
+    },
+    {
+      "id": "expo",
+      "type": "cloud",
+      "label": "Expo Push",
+      "sublabel": "Avisos a la app",
+      "explanation": "«¡Ya cayó!», planes por aprobar, respuestas del asistente y avisos de pacientes. En preview no sale nada a Expo."
+    }
   ],
   "connections": [
-    { "id": "portal-api", "from": "portal", "to": "api", "label": "Canje y sesión", "variant": "security" },
-    { "id": "webhook", "from": "canal", "to": "api", "label": "Webhook firmado", "variant": "security" },
-    { "id": "estado-api", "from": "api", "to": "mongo", "label": "Encola + fija grant", "variant": "emphasis" },
-    { "id": "estado-worker", "from": "worker", "to": "mongo", "label": "Reclama y actualiza" },
-    { "id": "envio", "from": "worker", "to": "canal", "label": "Texto / plantilla live", "variant": "dashed" }
+    {
+      "id": "app-api",
+      "from": "app",
+      "to": "api",
+      "label": "Bearer + SSE",
+      "variant": "security"
+    },
+    {
+      "id": "web-api",
+      "from": "web",
+      "to": "api",
+      "label": "Bearer + SSE",
+      "variant": "security"
+    },
+    {
+      "id": "api-mongo",
+      "from": "api",
+      "to": "mongo",
+      "label": "Encola y lee",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-mongo",
+      "from": "worker",
+      "to": "mongo",
+      "label": "Reclama y escribe"
+    },
+    {
+      "id": "kapso-api",
+      "from": "kapso",
+      "to": "api",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "id": "pey-api",
+      "from": "pey",
+      "to": "api",
+      "label": "Webhook firmado",
+      "variant": "security"
+    },
+    {
+      "id": "worker-kapso",
+      "from": "worker",
+      "to": "kapso",
+      "label": "Al paciente",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-pey",
+      "from": "worker",
+      "to": "pey",
+      "label": "Cobro + GET"
+    },
+    {
+      "id": "worker-google",
+      "from": "worker",
+      "to": "google",
+      "label": "MCP"
+    },
+    {
+      "id": "worker-expo",
+      "from": "worker",
+      "to": "expo",
+      "label": "Push",
+      "variant": "dashed"
+    }
   ],
   "cards": [
-    { "dot": "cyan", "title": "Cómo leer el mapa", "items": ["Las flechas indican quién inicia la operación. API y worker son procesos distintos; ambos acceden a Mongo por la red interna.", "Web autentica; WhatsApp opera. Mongo calcula usage interno y el worker devuelve el resumen al chat autorizado.", "Paciente responde sin sesión y no cobra. Laboratorio preview sin empresa separado del recorrido de operadora."] },
-    { "dot": "emerald", "title": "Clean Architecture", "items": ["Domain define estados y plantillas. Application define casos de uso y los puertos de almacenamiento y envío.", "Los puntos de composición de API y worker inyectan los adaptadores; el núcleo no depende de HTTP, Mongo ni Kapso."] },
-    { "dot": "amber", "title": "Alcance actual", "items": ["Los E2E locales usan datos sintéticos. La aceptación por Kapso no demuestra entrega ni pago.", "La cita, el push CoDi de pey y su conciliación están en el recorrido propuesto. No forman parte de esta arquitectura ejecutable."] }
+    {
+      "dot": "cyan",
+      "title": "Un solo enfoque",
+      "items": [
+        "La profesional opera en la app y el dashboard contra la API v1. WhatsApp es del paciente.",
+        "api y worker solo se hablan por Mongo y salen juntos con la misma versión del núcleo.",
+        "La landing (Astro, estática) no habla con la API. Las flechas indican quién inicia la llamada.",
+        "El asistente del worker: memoria (lo que recuerda) y conexiones (calendario, banco, WhatsApp hacia pacientes). El alma (GET/PUT /v1/soul: voz, trato, presentación y reglas) es Propuesto, en PR: guiaría la redacción, nunca la aprobación, la verificación ni la ventana de 24 h."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Estado de producción",
+      "items": [
+        "Implementado en main de cada repo; producción corre con API_V1=off, así que la app y el dashboard aún no operan ahí.",
+        "Producción sigue sirviendo el camino viejo hasta desplegar su retiro con API_V1=on (ver «En retiro» en la deuda de arquitectura).",
+        "No hay todavía un pago real verificado de punta a punta."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Clean Architecture",
+      "items": [
+        "domain y application guardan las reglas; adaptadores para Mongo, Kapso, pey, Google (MCP), Expo y el modelo.",
+        "Los clientes no tienen reglas: muestran estado y mandan órdenes a la API."
+      ]
+    }
   ]
 }

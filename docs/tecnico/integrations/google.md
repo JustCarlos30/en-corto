@@ -10,7 +10,7 @@ Contrato de [`@encorto/adapter-google`](https://github.com/JustCarlos30/en-corto
 | --- | --- | --- |
 | `accounts.google.com/o/oauth2/v2/auth` | Pantalla de consentimiento; `access_type=offline`, `prompt=consent`, PKCE `S256` | Navegador de la operadora |
 | `oauth2.googleapis.com/token` | Cambiar el código por tokens; refrescar el access token | API (cambio) y worker (refresco) |
-| `oauth2.googleapis.com/revoke` | `Desconectar calendario`, o revocar si vuelven scopes de más | API y worker |
+| `oauth2.googleapis.com/revoke` | Desconectar (`POST /v1/connections/google-calendar/disconnect`), o revocar si vuelven scopes de más | API y worker |
 | `calendar/v3/users/me/calendarList/primary` | Cuenta conectada (`id`) | API |
 | `calendarmcp.googleapis.com/mcp/v1` | Servidor MCP: `list_events` (skill `calendario`, un día, máx. 50), `search_events` (skill `calendario_buscar`, máx. 10) y `create_event` (solo pasos `Evento` aprobados, sin invitados). Nada más. | Worker |
 
@@ -25,7 +25,7 @@ Scopes: `https://www.googleapis.com/auth/calendar.events` y `https://www.googlea
    - el client secret, en los dos contenedores `*-oauth-client-secret`;
    - la llave privada (`OAUTH_TOKEN_PRIVATE_KEY`), en `worker-oauth-token-key`.
 5. **Runtime:** declara `oauth = { client_id = "…apps.googleusercontent.com", token_public_key = "<OAUTH_TOKEN_PUBLIC_KEY>" }` e incrementa `secrets_revision`. La API recibe el client secret y la llave pública. El worker recibe además la privada.
-6. **WhatsApp:** escribe `Entrar` y abre el enlace. Luego escribe `Conectar calendario` y abre ese enlace **en el mismo navegador**.
+6. **Conectar (D8, implementado, apagado en producción):** en la app (Ajustes → Google Calendar) o en el dashboard (Ajustes o `/listo`). El cliente llama `POST /v1/connections/google-calendar/connect` con `{ "return": "web" | "app" | "app-link" }` y recibe `url`, `binding` y `expiresAt` (solicitud de un uso, 10 min, ligada a la operadora y a su sesión). Abre `url` en el navegador; Google vuelve a `/oauth/callback`, que **no canjea**: emite un `ticket` y regresa a la vuelta fija (`/app/#conexion=autorizado…` o `encorto://conexion?…`). Desde la misma sesión, el cliente llama `POST /v1/connections/google-calendar/complete` con `state`, `ticket` y `binding` (5 min); el api canjea con PKCE y guarda la conexión cifrada. Una conexión vigente no se reemplaza (409). Lo que el worker lee y escribe después va por MCP con la lista fija de arriba; el calendario solo acepta crear eventos, así que al mover una cita se crea la nueva y se pide borrar la anterior a mano. El vínculo anterior por WhatsApp y `/conectar` está en [En retiro](../deuda-arquitectura.md#en-retiro).
 
 ## Local / preview
 

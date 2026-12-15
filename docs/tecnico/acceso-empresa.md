@@ -1,91 +1,91 @@
-# Acceso de la operadora y uso por empresa
+# Acceso de la profesional (API v1)
 
-> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md#b-entrar-iniciar-sesión)
+> 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/02-como-funciona.md)
 
-> **Actualización ([ADR 0020](asistente/0020-login-google.md)):** ya no hay enlace mágico. «Entrar» abre la sesión del chat directo y la web (`/panel`) se abre con **Entrar con Google**, vinculado antes con «Vincular Google» y confirmado con «Sí vincular» en WhatsApp.
+**Tu número es tu cuenta.** La profesional entra a la app o al dashboard con su teléfono y un código de 6 dígitos que le llega por WhatsApp. No hay contraseña ni correo. El paciente nunca inicia sesión ni tiene permisos de la profesional.
 
-**Decisión de producto: WhatsApp sigue siendo el canal principal.** El despliegue preautoriza de una a 16 operadoras para una empresa. No hay portal de uso ni de envíos. Con `API_V1=on`, la app móvil y el dashboard (`/app/`) entran con un código de 6 dígitos que llega por WhatsApp a la misma operadora y operan por la API v1 con las mismas reglas ([decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md)); con `API_V1=on` todos los bordes usan el teléfono canónico `52` + 10 dígitos. El paciente responde desde el chat de prueba sin iniciar sesión y sin permisos de operadora. Esta decisión supera las instrucciones anteriores de operar mediante botones o endpoints HTTP de empresa.
+**Estado:** **implementado, apagado en producción** (`API_V1=off`). Para encenderlo hace falta, además, que Meta apruebe la plantilla de autenticación (`KAPSO_TEMPLATE_OTP`); sin ella `POST /v1/auth/otp` responde 503 en live. Pasos previos en [AWS: encender la API v1](aws.md#encender-la-api-v1). El acceso anterior (sesión por «Entrar» en WhatsApp y `/panel` con «Entrar con Google») está en [En retiro](deuda-arquitectura.md#en-retiro).
 
-## Recorrido de Mariana
-
-```mermaid
-flowchart TD
-    start["Operadora: Entrar en el WhatsApp del negocio"] --> allowed{"¿Número preautorizado y texto firmado reciente?"}
-    allowed -->|No| no["No obtiene acceso de empresa"]
-    allowed -->|Sí| help["Sesión del chat abierta: Ayuda → Uso"]
-    help --> reminder["Recordatorio; espera y revisa el chat del paciente"]
-    reminder --> confirmation["Confirmación; espera y revisa"]
-    confirmation --> patient["Paciente: Confirmo o Reprogramar"]
-    patient --> latest["Operadora: Última respuesta → Uso → Salir"]
-```
-
-La secuencia importa: escribe un comando por mensaje y espera la respuesta antes del siguiente. `Confirmación` solicita una plantilla; `Confirmo` es una respuesta del paciente. Ninguno acredita dinero ni autoriza un push CoDi.
-
-| Texto de la operadora | Resultado en su chat, con grant vigente |
-| --- | --- |
-| `Entrar` | Pide un enlace de acceso; todavía no concede permiso para operar. |
-| `Ayuda` | Enumera los comandos. |
-| `Uso` | Solicitudes de plantillas, aceptadas por Kapso y respuestas únicas de esa empresa y modo. No son lecturas, pagos ni citas confirmadas. |
-| `Recordatorio` / `Confirmación` | Prepara el texto en `preview` o solicita un envío al único paciente configurado en `live`. También admite `Pedir recordatorio` / `Pedir confirmación`. |
-| `Última respuesta` | Opción y fecha de recepción de la última respuesta del chat de prueba, o aviso de que no hay respuestas. También admite `ultima-respuesta`. |
-| `Salir` | Revoca las sesiones activas de esa operadora en la empresa y modo, incluida la web. |
-
-Sin grant vigente, un comando solo responde: **«Para continuar, escribe “Entrar” en este chat. Después de autenticarte, repite tu solicitud.»** No ejecuta ni muestra datos de empresa. Tras el login debes enviar un mensaje nuevo: el comando anterior conserva `grantId: null` y no adquiere permisos retroactivamente. Si vuelve demasiado pronto por la precisión de segundos del timestamp del proveedor, espera un segundo y repite.
+Fuente: [decisiones D1–D3 y D12](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md) y el [contrato](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/openapi.yaml). Diagrama: [Archify, acceso](../archify/acceso.html).
 
 ## Flujo técnico
 
 ```mermaid
 sequenceDiagram
-    participant K as WhatsApp vía Kapso
-    participant A as API
+    accTitle: Entrar a la app con un código por WhatsApp
+    accDescr: El api encola el pedido, el worker manda el código por plantilla y el api canjea el código por tokens opacos.
+    participant C as App o dashboard
+    participant A as api
     participant M as Mongo
-    participant W as Worker
-    participant B as Navegador
-    K->>A: POST /webhooks/kapso, texto Entrar firmado reciente
-    A->>M: business_auth_requests: sesión del chat, operadora preautorizada
-    A->>M: Encolar Ayuda
-    W-->>K: Ayuda + «Entrar con Google en /panel»
-    B->>A: /panel → Entrar con Google (ADR 0020)
-    A->>M: Identidad Google vinculada y activa → sesión
-    A-->>B: Cookie HttpOnly; misma sesión, revocable con Salir
-    K->>A: Nuevo texto firmado: Uso o Recordatorio
-    A->>M: operator_chat_commands con grant vigente al recibir
-    W->>M: Reclamar y revalidar operadora, ámbito y grant
-    W->>W: Leer uso o ejecutar plantilla autorizada
-    W->>M: Revalidar antes de devolver datos
-    W-->>K: Respuesta privada a la operadora
-    K->>A: Salir
-    W->>M: Revocar sesiones activas de la operadora
+    participant W as worker
+    participant K as WhatsApp (Kapso)
+    C->>A: POST /v1/auth/otp {phone}
+    A->>M: app_otp: pedido (reemplaza al anterior)
+    A-->>C: 202 siempre, exista o no la cuenta
+    W->>M: Reclama pedidos recientes
+    W->>W: Código de 6 dígitos; guarda solo su HMAC (APP_OTP_SECRET)
+    W->>K: Plantilla de autenticación con botón «copiar código»
+    K-->>C: La profesional lee el código en su WhatsApp
+    C->>A: POST /v1/auth/otp/verify {phone, code}
+    A->>M: Compara HMAC; vigencia 5 min, 5 intentos
+    A->>M: app_sessions: digests SHA-256 del par
+    A-->>C: access (15 min) + refresh (30 días), alcance operator o signup
+    C->>A: POST /v1/auth/refresh
+    A->>M: Rota el par; guarda el refresh canjeado
+    A-->>C: Par nuevo
 ```
 
-La sesión dura **8 horas**. El chat y la web comparten el grant de la operadora. La web usa `GET /auth/me` para verificar identidad y `POST /auth/logout` para cerrar sesión; el cierre revoca todas las sesiones activas de la operadora en ese ámbito. No cancela envíos ya hechos ni cubre cobros CoDi.
+- **Código.** 6 dígitos, vigente 5 minutos, 5 intentos; pedir uno nuevo invalida el anterior. Lo genera y lo manda el worker: el api no tiene credenciales de envío y los dos solo se hablan por Mongo. En `preview` (`TEMPLATE_TEST_MODE=preview`) el api genera el código, lo escribe en el log con el teléfono enmascarado y lo devuelve en `testCode`; en live nunca aparece en log ni en respuesta.
+- **Tokens opacos.** 32 bytes aleatorios en base64url. Mongo guarda solo su SHA-256 en `app_sessions`; el token en claro no se guarda. No son JWT: revocar al instante es una lectura por índice, igual que revalidar a la operadora en cada petición.
+- **Rotación.** El refresh rota en cada uso. Si llega un refresh ya canjeado, se revoca toda la familia (todas las rotaciones de ese inicio de sesión) y la app debe pedir otro código.
+- **Alcances.** `signup`: teléfono verificado sin cuenta activa; solo puede usar `/signup/*`, `/auth/logout` y `/auth/sessions`. `operator`: todo lo demás. Al confirmar el alta, las sesiones `signup` de ese teléfono suben a `operator` sin pedir otro código.
+- **Revalidación.** En cada petición el api resuelve la operadora contra el registro: una operadora fija de la configuración (`BUSINESS_OPERATOR_PHONES`, máximo 16) pertenece al consultorio de la plataforma; una cuenta activa, a su propio `businessId`. Prospectos y cuentas dadas de baja no pasan. El `businessId` nunca sale de algo que mande el cliente.
 
-Los comandos solo se decodifican como **texto** entrante de una operadora preautorizada, con firma válida, canal correcto y timestamp entre cinco minutos de antigüedad y un minuto futuro. El worker reclama comandos recientes, verifica la lista actual de operadoras y el grant al procesar, vuelve a comprobar autorización antes del envío de plantilla y antes de devolver datos. Un botón, una cookie pegada o el texto de un paciente no conceden ese permiso.
+## Sesiones
 
-## Superficie HTTP
-
-| Contexto | Rutas actuales |
+| Ruta | Qué hace |
 | --- | --- |
-| Empresa, tanto `preview` como `live` | `GET /auth/me`; `POST /auth/logout`; con cobros: `/panel`, `/panel/api/*`; con cliente OAuth: `POST /login/start`, `GET /login/callback`, `/vincular`, `/vincular.js`, `/conectar`, `/oauth/*`. `/acceso` y `POST /auth/exchange` ya no existen (404). |
-| Técnico | `GET /health` y `POST /webhooks/kapso`; no son operaciones de la operadora. |
-| Empresa: rutas ausentes | `/empresa/uso`, `/templates`, `/template-tests`, `/template-tests/:id`, `/test-chat/replies/latest`: **404**, aun con cookie válida o Bearer. |
-| Laboratorio `preview` sin empresa | `GET /templates`, `POST /template-tests`, `GET /template-tests/:id` y, con receptor configurado y Bearer local, `GET /test-chat/replies/latest`. No es el flujo de empresa. |
+| `GET /v1/auth/sessions` | Sesiones abiertas de la app (una por inicio de sesión). |
+| `DELETE /v1/auth/sessions/{id}` | Cierra una sesión propia en otro dispositivo. |
+| `POST /v1/auth/logout` | Cierra la sesión actual y borra su dispositivo de push. |
 
-## Panel web
+La familia desaparece de Mongo cuando vence su último refresh (índice TTL). Cerrar sesión no deshace envíos ni cobros ya hechos.
 
-Con cobros activos, `/panel` muestra **Entrar con Google** sin sesión y, con sesión, las pestañas del consultorio **de la sesión** (el propio de cada cuenta; el de la plataforma para las fijas):
+**Cookie del panel, solo compatibilidad.** El dashboard servido en el mismo origen (`/app/`) también puede usar en `/v1` la cookie de 8 h del panel anterior. Con cookie, los métodos con efecto exigen el `Origin` del panel; si llega `Authorization`, solo cuenta el bearer (un bearer malo nunca cae a la cookie). Esa cookie la emite el acceso en retiro, así que no es la forma de entrar que se documenta aquí.
 
-- **Pacientes:** lista y búsqueda, alta o corrección de uno, e **importar lista**: se pega texto (Excel, notas, contactos), se ve una tabla editable con los errores marcados y se guarda todo junto. Si una fila es inválida no se guarda ninguna. El consentimiento se marca por paciente.
-- **Agenda:** cobros y citas del día, con estado de pago y asistencia. Solo muestra los últimos 4 dígitos del teléfono.
+## Topes (D3)
 
-`/panel/api/pacientes` (GET, POST) y `/panel/api/agenda?day=AAAA-MM-DD` exigen la cookie de la operadora; los POST, además, el mismo origen. La página usa CSP estricta y no inserta HTML dinámico. Validación compartida con WhatsApp en `packages/application/src/use-cases/panel.ts`.
+| Bucket | Llave | Tope |
+| --- | --- | --- |
+| `otp.phone` | teléfono | 1/min y 5/h |
+| `otp.ip` | IP | 20/h |
+| `otp.verify` | teléfono | 10/h (además de 5 intentos por código) |
+| `refresh` | sesión | 30/min |
+| `chat` | operadora | 20/min |
+| `plans.create` | operadora | 30/min |
+| `default` | operadora | 300/min |
+
+Pasarse responde 429 con `Retry-After`. Los contadores viven en `app_rate_limits` por ventana fija; la llave (teléfono, IP, operadora o sesión) se guarda como HMAC con `APP_RATE_SECRET` (sin ella, `KAPSO_WEBHOOK_SECRET`). La IP del cliente sale de `X-Forwarded-For` contando `TRUST_PROXY_HOPS` proxies de confianza: 2 en producción (CloudFront y ALB), 0 en local. Lo que el cliente escriba a la izquierda nunca cuenta.
+
+## Alta por la API v1
+
+Con alta abierta (`BUSINESS_SIGNUP=on`), un teléfono sin cuenta que verifica su código recibe una sesión `signup`:
+
+1. `GET /v1/signup/draft` y `PUT /v1/signup/draft`: borrador validado con el mismo parser que el alta anterior (CLABE con dígito verificador).
+2. `POST /v1/signup/confirm`: activa la cuenta con su `businessId`, deja la CLABE `por-registrar` para que el worker la registre en pey y sube las sesiones a `operator`.
+
+Los prospectos tienen un tope diario de mensajes; al pasarlo, verificar el código responde con límite. Sin `BUSINESS_SIGNUP=on` solo entran las operadoras fijas.
+
+## Un teléfono por operadora (D12)
+
+Los números de México llegan como `52XXXXXXXXXX` o `521XXXXXXXXXX` según el origen. Con `API_V1=on`, todos los bordes (código y alta de la app, resolución de la operadora, webhook de Kapso y directorio de operadoras fijas) usan la forma canónica `52` + 10 dígitos y el `operatorId` se calcula sobre ella. El número tal cual se conserva para escribir por WhatsApp. Antes de encender v1 en producción hay que normalizar `BUSINESS_OPERATOR_PHONES` y migrar los ids con `pnpm migrate:phones` del backend ([`scripts/migrate-phones.mjs`](https://github.com/JustCarlos30/en-corto-backend/blob/main/scripts/migrate-phones.mjs)).
 
 ## Probar y conectar
 
-- **Demo sintética CLI:** desde la raíz, `pnpm e2e --all`. Necesita Node ≥20, pnpm 9 y Docker Compose. El runner mantiene **un solo stack** aislado; abre la sesión del chat de una operadora sintética con «Entrar» (comprueba que no llega enlace y que `/acceso` y `/auth/exchange` dan 404), continúa con plantillas y respuestas usando ese mismo chat y cierra sesión al final. En `preview` el worker escribe las respuestas en archivos privados del contenedor; el runner los consume sin imprimir credenciales. Para iterar solo acceso: `pnpm e2e --flow business-access`.
-- **Número real:** inyecta privadamente `TEMPLATE_TEST_MODE=live`, `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` (números internacionales separados por comas), `BUSINESS_PUBLIC_ORIGIN` (origen HTTPS propio), `KAPSO_PHONE_NUMBER_ID`, `KAPSO_WEBHOOK_SECRET` y `KAPSO_API_KEY`. Aplica la configuración a API y worker según [`.env.example`](../../.env.example). Usa `API_MONGO_URI` y `WORKER_MONGO_URI` con TLS verificado y credenciales SCRAM de mínimo privilegio; el Mongo de desarrollo no satisface `live`.
-- **Número del bot:** `BUSINESS_CHAT_PHONE` es opcional y designa el **teléfono público internacional del negocio** (lo usa el alta para volver al chat), no el ID del número en Kapso ni el teléfono de la operadora o del paciente.
-- **Kapso:** webhook del número, formato `kapso`, versión `v2`, sin buffering, evento `whatsapp.message.received`, destino `https://TU-ORIGEN/webhooks/kapso`. El proxy sirve las rutas del portal (`/panel`, `/login/*`, `/vincular`, `/auth/me`, `/auth/logout`, …) en el mismo origen; enruta el webhook y restringe la salud según la operación del entorno. No publiques Mongo ni el worker ni añadas rutas operativas al proxy.
-- **Prueba real de un chat sin portal:** sigue [plantillas](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad). Para solo autenticar y consultar Ayuda/Uso no necesitas paciente ni plantillas aprobadas: «Entrar» abre la conversación de la operadora y el worker responde con texto.
+- **E2E sintético:** `pnpm e2e --flow app-v1` levanta un stack aislado en `preview` con `API_V1=on`, entra con `testCode`, comprueba la rotación y que reusar un refresh revoca la familia. Ver [E2E](e2e.md#qué-ejercita-cada-recorrido) (incluye qué paso de ese recorrido todavía usa el canal en retiro).
+- **Pruebas del backend:** casos de uso en `packages/application/src/use-cases/app-auth.test.ts`, rutas en `apps/api/src/http/v1/auth-area.test.ts` y stores en `packages/adapters/mongo/src/app-stores.test.ts` del [backend](https://github.com/JustCarlos30/en-corto-backend).
+- **Live:** API y worker necesitan `API_V1=on`, el mismo `APP_OTP_SECRET` (32+ bytes) en los dos, `KAPSO_TEMPLATE_OTP` aprobada por Meta, `KAPSO_TEMPLATE_LANGUAGE` (por omisión `es_MX`) y las credenciales de Kapso del worker. Mongo con TLS verificado y usuarios SCRAM de mínimo privilegio; los roles de Atlas deben tener permisos en las colecciones nuevas (si no, `/v1` responde 503 `unavailable` y el api no se cae). Ver [`.env.example`](../../.env.example) y [AWS](aws.md#encender-la-api-v1).
+- **Kapso:** webhook del número, formato `kapso` v2, sin buffering, evento `whatsapp.message.received`, destino `https://TU-ORIGEN/webhooks/kapso`. Lo usa el WhatsApp del paciente; el código de acceso solo sale, no entra.
+- `BUSINESS_CHAT_PHONE` (teléfono público del negocio para «volver al chat») y las cuotas de canje `AUTH_EXCHANGE_PER_*` pertenecen al acceso en retiro.
 
-No se da de alta al primer remitente como dueño ni se verifica titularidad bancaria. Para cambiar o retirar un número, actualiza la lista privada y reaplica en API y worker. Consulta [modelos e índices](modelos.md) y [cuotas, proxy e incidentes](../../SECURITY.md#operación-de-acceso).
+No se da de alta al primer remitente como dueño ni se verifica titularidad bancaria. Para retirar una operadora fija, quítala de la configuración privada y reaplica en api y worker: su sesión deja de autorizar en la siguiente petición. Ver [modelos](modelos.md) y [seguridad](../../SECURITY.md).

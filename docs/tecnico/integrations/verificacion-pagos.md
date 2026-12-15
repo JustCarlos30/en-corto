@@ -2,18 +2,20 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero)
 
-Decisión del 2026-12-07. Objetivo: que el agente autentique cada pago por sí mismo, sin confiar en capturas. El LLM nunca decide si un pago es real. Fuentes en [pey](pey.md) y [CEP](cep.md).
+Decisión del 2026-12-07. Objetivo: que el servidor autentique cada pago por sí mismo, sin confiar en capturas. El LLM nunca decide si un pago es real y la app solo muestra lo que el servidor verificó. Fuentes en [pey](pey.md) y [CEP](cep.md).
+
+**Estado:** regla implementada y probada con simuladores y E2E; **sin verificar con dinero real** (no hay todavía un pago real verificado de punta a punta).
 
 ## Regla
 
-Alcance: push creado con pey. La transferencia SPEI enviada por fuera no genera ese webhook; su criterio de conciliación sigue abierto en el [registro del hackatón](../dudas-hackaton.md#evidencia-de-pago).
+Alcance: push o QR creados con pey. La transferencia SPEI enviada por fuera no genera ese webhook; su criterio de conciliación sigue abierto en el [registro del hackatón](../dudas-hackaton.md#evidencia-de-pago).
 
-1. **Webhook firmado:** `codi.pn.payment_received` con firma Standard Webhooks válida y timestamp dentro de tolerancia. Dedupe por `webhook-id` y `transactionId`.
-2. **Confirmación activa:** `GET /transaction/{transactionId}` devuelve `status=PAID` y `amount`, `payableType=API_CODI_PN` y `transactionId` coinciden con el cobro guardado al crearlo. Con 1 + 2 el cobro pasa a `verificado`.
+1. **Webhook firmado:** `codi.pn.payment_received` (push) o `codi.qr.payment_received` (QR) con firma Standard Webhooks válida y timestamp dentro de tolerancia. Dedupe por `webhook-id` y `transactionId`.
+2. **Confirmación activa:** `GET /transaction/{transactionId}` devuelve `status=PAID` y `amount`, moneda `MXN`, método `CODI`, `payableType` (`API_CODI_PN` o `API_CODI_QR`, según el cobro) y `transactionId` coinciden con el cobro guardado al crearlo. Con 1 + 2 el cobro pasa a `verified` y solo entonces sale «¡Ya cayó!».
 3. **CEP (solo interbancario):** con `metadata.trackingKey`, `metadata.bankCode` (emisor), nuestra CLABE, monto y fecha se adjunta el CEP. No es requisito: los pagos del mismo banco no generan CEP.
 4. **Expiración propia:** pey no emite eventos de expirado ni rechazado. Si no hay webhook tras la expiración del cobro (≥360 s) más un margen, se consulta `GET /transaction/{id}` y, si sigue `PENDING`, el cobro pasa a `expirado`.
 
-Estados: `pendiente` → `verificado` | `no_verificable_aun` (reintentar) | `expirado` | `rechazado`.
+Estados del cobro en el código: `pending` → `verified` | `expired` | `rejected` (pey no aceptó crearlo) | `unknown` (no se sabe si llegó a pey). El evento firmado queda en `retry` (aún `PENDING` o sin cobro) o `review` (no coincide).
 
 ## Capturas de pantalla
 
@@ -22,7 +24,7 @@ Estados: `pendiente` → `verificado` | `no_verificable_aun` (reintentar) | `exp
 3. Sin match: consultar CEP.
 4. Sin match o con CEP no disponible, mantener el cobro en revisión. El tiempo transcurrido no prueba que una captura sea falsa y no autoriza reenviar otro cobro automáticamente. Un sello inválido, una discrepancia y un servicio no disponible son resultados distintos.
 
-Implementación actual: el [adaptador CEP](cep.md#implementación-disponible) valida XML tipos 1/35/36 como evidencia adicional. No implementa todavía la consulta por clave, la conciliación PEY, la atribución de un SPEI externo ni la deduplicación persistente de evidencia. `verified_evidence` no mueve un cobro a `verificado`.
+Implementación actual: la conciliación con pey está implementada (`reconcile-payment.ts`) y el [adaptador CEP](cep.md#implementación-disponible) valida XML tipos 1/35/36 como evidencia adicional; un CEP no puede adjuntarse a dos cobros (índice único). No están implementados la consulta del CEP por clave, la atribución de un SPEI externo ni la lectura de capturas: la sección anterior es la regla a seguir, no código. `verified_evidence` no mueve un cobro a `verified`.
 
 ## Preguntas para pey
 

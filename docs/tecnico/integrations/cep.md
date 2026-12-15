@@ -66,8 +66,17 @@ node scripts/verify-cep.mjs --live /ruta/privada/cep.xml /ruta/privada/esperado.
 Resultados: `verified_evidence`, `mismatch`, `invalid_seal`, `unsupported_xml`
 o `unavailable`. Códigos CLI: 0 evidencia válida; 1 discrepancia/sello inválido/
 perfil no soportado; 2 configuración o archivo incorrecto; 3 servicio no
-disponible. Ninguno dispara cobros o notificaciones. No hay nuevo endpoint
-operativo web: el adaptador se conectará al flujo de pagos del worker.
+disponible. Ninguno dispara cobros o notificaciones. El script vive en el repo
+del [backend](https://github.com/JustCarlos30/en-corto-backend/blob/main/scripts/verify-cep.mjs)
+y se corre desde su raíz.
+
+El adaptador ya está conectado al worker
+([`cep-evidence.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/worker/src/payments/cep-evidence.ts)):
+valida el XML contra un cobro ya conciliado por pey y guarda solo sus huellas;
+`/v1/payments` las muestra. Hoy el XML solo se adjunta enviándolo por el
+WhatsApp de la operadora, que es del canal en retiro
+([En retiro](../deuda-arquitectura.md#en-retiro)); la API v1 no tiene ruta para
+adjuntarlo.
 
 Verificación del 8 dic 2026: tests sintéticos cubren manipulación de atributos,
 coincidencias, XML hostil, respuestas ambiguas y rechazo de duplicados en HTML.

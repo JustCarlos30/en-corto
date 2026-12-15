@@ -2,6 +2,8 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#b-entrar-iniciar-sesión)
 
+> **Nota (enfoque único):** histórico. «Entrar con Google» y `/panel` son del canal [en retiro](../deuda-arquitectura.md#en-retiro); la profesional entra con un código por WhatsApp a la app y el dashboard ([acceso](../acceso-empresa.md)).
+
 Estado: aceptada (diciembre 2026). Reemplaza el enlace mágico `/acceso` de
 [acceso de la operadora](../acceso-empresa.md).
 

@@ -2,45 +2,49 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/04-seguridad.md#controles-automáticos-en-cada-cambio)
 
-**Decisión de producto:** WhatsApp es el canal principal; «Entrar» abre la sesión del chat sin enlace web y la web se abre con Google ([ADR 0020](asistente/0020-login-google.md)). El E2E comprueba que `/acceso` y `POST /auth/exchange` responden 404. Fuera de la API v1 (`/v1`, solo con `API_V1=on`, [decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md)) y del panel no hay endpoints operativos HTTP de empresa, aun con cookie. `/health` y `/webhooks/kapso` son técnicos; únicamente `preview` sin empresa conserva diagnósticos HTTP. Esto supera el recorrido anterior de portal.
+**Cada cambio de comportamiento señala un recorrido que lo cubre.** Primero reutiliza un E2E y comprueba el resultado visible para el usuario. Añade otro solo si cambia la experiencia o si el que existe puede seguir pasando con el comportamiento nuevo roto. Validaciones de campos, variantes de firma y errores de transporte se prueban en dominio o adaptador, sin arrancar Docker por caso.
 
-**Cada cambio de comportamiento señala un recorrido que lo cubre.** Primero reutiliza un E2E y comprueba el resultado visible para el usuario. Añade otro solo si cambia la experiencia o el que existe puede seguir pasando con el comportamiento nuevo roto. Validaciones de campos, variantes de firma y errores de transporte se prueban en dominio o adaptador; no necesitan un arranque de Docker por caso.
+**Aviso honesto.** Hoy hay cuatro recorridos registrados en [`scripts/e2e/impact.mjs`](../../scripts/e2e/impact.mjs): `business-access`, `templates`, `kapso-replies` y `app-v1`. Varios ejercitan el canal en retiro (la operadora por WhatsApp) y quedarán obsoletos cuando se retire; la tabla de abajo dice cuáles. Este documento describe los scripts tal como están; no se cambian aquí. Ver [En retiro](deuda-arquitectura.md#en-retiro).
 
-| Cambia | E2E seleccionado | Qué comprueba de extremo a extremo |
+## Qué ejercita cada recorrido
+
+| Recorrido | Qué hace hoy | ¿Canal en retiro? |
 | --- | --- | --- |
-| Vista previa de plantillas | `templates` (y `business-access` si comparten el componente cambiado) | Con acceso de empresa seleccionado, solicita por chat Recordatorio y Confirmación, comprueba previews y delta de Uso. Aislado, usa el laboratorio HTTP `preview` sin empresa. |
-| Recepción de Kapso o clasificación de «Confirmo» | `kapso-replies` | Dos entregas concurrentes del mismo mensaje firmado producen un único registro. Con empresa, consulta Última respuesta y Uso por chat; aislado, consulta el diagnóstico HTTP del laboratorio con Bearer. |
-| Acceso, sesión o comandos de la operadora | `business-access` | Entrar firmado, canje de un uso, cuota 429, Ayuda/Uso/plantillas/Última respuesta por chat, deduplicación, rutas operativas ausentes incluso con cookie, Salir y logout web. Sin grant solo invita a Entrar y repetir, sin efectos retroactivos. |
-| API v1 (app móvil y dashboard) o el submodule `backend` | `app-v1` (con `backend`, todos) | Con `API_V1=on`: código por WhatsApp con `testCode` de preview, tokens que rotan y reúso del refresh que revoca la familia, `GET /v1/me`, SSE (`plan.created`, `plan.updated`, `charge.updated`, `chat.message`), plan desde la app → aprobación → el worker crea y manda el cobro (el perfilador de Mongo comprueba que solo la IP del worker escribe `payment_charges`), cancelación de un borrador (200/202 → `cancelled`; un cobro ya enviado da 409), dispositivo y preferencias de push (push simulado en preview, nunca a Expo) y chat guardado, idempotente y respondido. |
-| Entrada común de la API, configuración compartida, Compose, lockfile o código sin mapa | Todos | El cambio puede afectar a más de un recorrido. Una ruta desconocida nunca da un verde vacío. |
-| Solo Markdown, artefactos de `docs/archify/` o ningún cambio | Ninguno | No arranca Docker. Los enlaces de Markdown se comprueban con `pnpm docs:check`; las vistas cambiadas pasan por `finalize` de Archify. |
+| `business-access` ([script](../../testing/e2e/business-access.mjs)) | Simula «Entrar» firmado de la operadora fija, la cuota de canje (429), Ayuda y Uso por chat, rutas internas que deben dar 404 aun con cookie, `/acceso` y `POST /auth/exchange` en 404, Salir y logout web. Después, en el mismo chat, corre [`support/payments.mjs`](../../testing/e2e/support/payments.mjs): alta de paciente, propuestas de cobro, aprobación única, cancelación, webhook de pey firmado (y uno con firma mala → 401), reenvío duplicado, conciliación, «¡Ya cayó!» simulado, agenda, historial, asistencia, recordatorio, «Verificar» y BAJA del paciente; y [`support/payment-store.mjs`](../../testing/e2e/support/payment-store.mjs) dentro del worker (aprobación concurrente, aislamiento entre consultorios, evento de pago único, CEP único por cobro, recordatorio reclamado una vez). | **Sí, completo.** Quedará obsoleto con el retiro. La cobertura de cobros, webhook de pey, conciliación y BAJA solo existe aquí: hay que llevarla a la API v1 antes de borrarlo. |
+| `templates` ([script](../../testing/e2e/preview-templates.mjs)) | Con empresa (si corre junto con `business-access` o `app-v1`): la operadora pide Recordatorio y Confirmación por chat y se comprueban previews y Uso. Solo: laboratorio HTTP en `preview` sin empresa (`/templates`, `/template-tests`). | **Sí, con empresa.** La variante de laboratorio no depende del canal en retiro. |
+| `kapso-replies` ([script](../../testing/e2e/kapso-replies.mjs)) | Dos entregas concurrentes del mismo mensaje firmado del paciente producen un solo registro. Con empresa, la operadora consulta «Última respuesta» y Uso por chat; solo, se consulta el diagnóstico HTTP del laboratorio con Bearer. | **Sí, con empresa.** La variante de laboratorio no depende del canal en retiro. |
+| `app-v1` ([script](../../testing/e2e/app-v1.mjs)) | Con `API_V1=on`: código con `testCode` de preview, tokens que rotan y reúso del refresh que revoca la familia, `GET /v1/me`, SSE (`plan.created`, `plan.updated`, `charge.updated`, `chat.message`), alta de paciente, plan desde la app → aprobación → el worker crea y manda el cobro (el perfilador de Mongo comprueba que solo la IP del worker escribe `payment_charges`), cancelar un cobro enviado da 409, dispositivo y preferencias de push (push simulado, nunca a Expo) y chat guardado, idempotente y respondido. | **En parte.** Para cancelar un borrador, prepara ese borrador con un `Cobrar` por el chat de WhatsApp de la operadora ([`support/operator-chat.mjs`](../../testing/e2e/support/operator-chat.mjs)), y si corre solo primero abre esa sesión con `business-access`. Ese paso quedará obsoleto; el resto cubre la API v1. |
+
+[`support/operator-chat.mjs`](../../testing/e2e/support/operator-chat.mjs), que fabrica los mensajes firmados de la operadora, es del canal en retiro y quedará obsoleto con él.
+
+**Lo que ningún recorrido cubre todavía:** el flujo de cita del paciente (`PATIENT_FLOW` no se pasa al stack E2E), el alta por `/v1/signup`, conectar Google Calendar (necesita Google real), el webhook de pey y «¡Ya cayó!» disparados desde un plan de la app, y los pasos `Mover` y `Mensaje`. Esos casos tienen pruebas de casos de uso, rutas y contrato con Mongo en el [backend](https://github.com/JustCarlos30/en-corto-backend).
+
+## Qué selecciona cada cambio
+
+| Cambia | E2E seleccionado |
+| --- | --- |
+| Submódulo `backend` | Todos. |
+| Submódulos `dashboard`, `mobile`, `landing` o `infra` | Ninguno: no tocan api ni worker en este stack. Tienen sus propias pruebas en su repo. |
+| Acceso de empresa, comandos de la operadora o su directorio | `business-access`. |
+| Recepción de Kapso o clasificación de respuestas | `kapso-replies` (y `business-access` si comparten el componente). |
+| `testing/e2e/app-v1.mjs` | `app-v1`. |
+| Worker, configuración compartida, Compose, lockfile, scripts o código sin mapa | Todos. Una ruta desconocida nunca da un verde vacío. |
+| Solo Markdown, artefactos de `docs/archify/` o ningún cambio | Ninguno. Los enlaces se comprueban con `pnpm docs:check`; las vistas cambiadas pasan por `finalize` de Archify. |
 
 ```sh
 pnpm e2e:plan                     # Qué selecciona el cambio local y por qué; sin contenedores
 pnpm e2e                          # Ejecutar esa selección
 pnpm e2e --base main              # Incluir lo ya commiteado en la rama desde su ancestro común
-pnpm e2e --flow kapso-replies     # Iterar sobre un solo recorrido
+pnpm e2e --flow app-v1            # Iterar sobre un solo recorrido
 pnpm e2e --all                    # Regresión completa
 ```
 
-## Demo sintética CLI en un solo stack
+## Un solo stack sintético
 
-Desde la raíz, con Node ≥20, pnpm 9 y Docker Compose, ejecuta **`pnpm e2e --all`** sin levantar Compose antes. El orden registrado es `business-access → templates → kapso-replies → app-v1`. El primer flujo autentica y devuelve el chat simulado; los demás siguen ese mismo chat y la misma empresa/modo en el stack ya arrancado. `app-v1` entra a la API v1 como la misma operadora fija (número de México) y usa su chat para preparar el borrador que cancela desde la app; si corre solo, primero abre esa sesión. No se crean tres entornos ni se vuelve al HTTP operativo tras autenticar.
+Desde la raíz, con Node ≥ 20, pnpm 9 y Docker Compose, ejecuta `pnpm e2e --all` sin levantar Compose antes. El orden registrado es `business-access → templates → kapso-replies → app-v1`, todos en el mismo stack y la misma empresa y modo. El runner arranca un solo proyecto Compose con la unión de los servicios necesarios, puerto y volumen propios, modo `preview` y secretos efímeros (incluidos `APP_OTP_SECRET` y `APP_RATE_SECRET` cuando corre `app-v1`). No llama a WhatsApp, pey, Expo ni al modelo, y no hereda credenciales del entorno. El worker entrega sus respuestas en archivos privados de `preview` que el runner lee sin imprimir tokens. Al terminar, cierra la sesión si la hay y elimina proyecto, volúmenes e imágenes locales; ante fallos también intenta limpiar.
 
-La secuencia de producto ensayada es **Entrar → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir**. La CLI fabrica webhooks de texto firmado reciente de una operadora preautorizada y de un paciente distinto. El worker entrega las respuestas en archivos privados de `preview`; el runner los lee sin imprimir tokens. No es automatización de un navegador ni una prueba real de WhatsApp. Entrar con Google no se recorre en E2E (necesita Google real): lo cubren pruebas de casos de uso, rutas y contrato con Mongo ([ADR 0020](asistente/0020-login-google.md)).
+El [selector](../../scripts/e2e/impact.mjs) incluye archivos staged, no staged, nuevos, borrados y ambos nombres de un renombre; si Git no puede calcular la base, falla explícitamente. En un [PR](../../.github/workflows/e2e.yml) usa el SHA de la base; el control nocturno y la ejecución manual corren todos los recorridos. Los checks rápidos del monorepo (`pnpm check`) son independientes.
 
-`Uso` comprueba **solicitudes, aceptadas por Kapso, respuestas únicas**: dos previews suman dos solicitudes, cero aceptaciones reales; redeliveries no duplican solicitudes ni respuestas. `Confirmo` del paciente se clasifica como respuesta, no como pago o autorización CoDi. `Salir` invalida también la web; logout web invalida también el chat y las sesiones activas de esa operadora en el ámbito. Eso no cubre cobros CoDi ni revierte efectos ya enviados.
-
-El E2E comprueba 404 para `/empresa/uso`, `/templates`, `/template-tests`, `/template-tests/:id` y `/test-chat/replies/latest` en empresa, sin credenciales, con Bearer y con cookie válida. La precisión temporal, el grant capturado antes del login, la revocación, el aislamiento y los índices/TTL tienen casos en la [suite del store](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/mongo/src/operator-chat.test.ts). La revalidación antes del envío y después de las lecturas está en el [caso de uso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/process-next-operator-command.ts); no debe atribuirse a este E2E cobertura de todas las carreras posibles.
-
-El [selector](../../scripts/e2e/impact.mjs) incluye archivos staged, no staged, nuevos, borrados y ambos nombres de un renombre. Si Git no puede calcular la base, falla explícitamente. En un [PR](../../.github/workflows/e2e.yml) usa el SHA de la base; el control nocturno y la ejecución manual corren todos los recorridos para detectar omisiones del mapa. Los checks rápidos del monorepo siguen siendo independientes.
-
-**Costo y aislamiento.** El runner arranca un solo proyecto Compose por ejecución, con la unión de los servicios necesarios (Mongo es dependencia de los servicios). Usa un puerto y volumen propios, modo `preview` y secretos efímeros (incluidos `APP_OTP_SECRET` y `APP_RATE_SECRET` cuando corre `app-v1`); no llama a WhatsApp, pey ni Expo. Lee la disponibilidad real de la API y separa el tiempo de arranque del tiempo de cada flujo. Al terminar, cierra la sesión de empresa si existe y elimina proyecto/volúmenes; ante fallos también intenta limpiar. En CI la etapa de dependencias de Docker se comparte entre ambas imágenes y está configurada para usar la caché de GitHub Actions.
-
-**Cuando se añade una funcionalidad:** en el PR nombrar el recorrido y la aserción que fallaría con la regresión. Si es nuevo, registrarlo con su ruta y servicios mínimos en `flows`, asociar sus archivos en el selector y añadir un caso de selección. Las pruebas del selector detectan un script E2E que quedó sin registrar. Datos sintéticos para CI; una prueba real de proveedores se acredita aparte.
+**Cuando se añade una funcionalidad:** en el PR nombra el recorrido y la aserción que fallaría con la regresión. Si es nuevo, regístralo con su script y servicios mínimos en `flows`, asocia sus archivos en el selector y añade un caso en `impact.test.mjs` (las pruebas del selector detectan un script E2E sin registrar). Un recorrido nuevo debe usar la API v1, no el chat de la operadora. Datos sintéticos para CI; una prueba real con proveedores se acredita aparte y el resultado sintético no acredita un envío real ni un pago.
 
 [Ver la selección por impacto en Archify](../archify/e2e.html).
-
-`business-access` también verifica que ya no existe el enlace mágico: «Entrar» no manda enlace y `/acceso` y `POST /auth/exchange` dan 404. La concurrencia de cuotas y el cambio de minuto se prueban con Mongo real y reloj controlado en [CybOps](../../SECURITY.md), no multiplicando los E2E.
-
-Para acreditar recepción real, sigue [la prueba de un chat sin portal](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad): producción, plantillas aprobadas, operadora/paciente separados, autenticación y comandos secuenciales. El resultado sintético no acredita ese envío ni una integración de pagos.
