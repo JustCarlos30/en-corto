@@ -1,38 +1,55 @@
 # Documentación de En Corto
 
-> **En Corto:** la profesional organiza sus citas y cobros en la app móvil y el dashboard web; el paciente aparta y paga con CoDi por WhatsApp, y «¡Ya cayó!» llega solo cuando el banco confirma el pago.
+> **En corto:** un equipo de agentes para profesionales independientes en México. La profesional platica con su equipo en la app o la web; el equipo propone citas, cobros con CoDi, recordatorios y mensajes; nada que toque a un paciente o a un cobro pasa sin su «sí». El paciente recibe todo por WhatsApp y paga con CoDi. Cuando el banco confirma, a ella le llega «¡Ya cayó!».
 
-**Estado honesto:** el código de la app, el dashboard y la API v1 está en `main`, pero producción corre con `API_V1=off`; hoy la app y el dashboard no funcionan en producción y todavía no hay un pago real verificado. Detalle en [tareas](guia/06-tareas.md).
+Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **dónde corre**, al final **qué falta**.
 
-## Guía para todos (sin tecnicismos)
-
-Léela en orden; cada página termina con un enlace a la siguiente.
+## Acto 1 · El producto (sin tecnicismos)
 
 | # | Página | Qué vas a entender |
 | --- | --- | --- |
-| 1 | [Qué es En Corto](guia/01-que-es.md) | El problema, la solución, quién usa qué y qué hay hoy |
-| 2 | [Cómo funciona, paso a paso](guia/02-como-funciona.md) | Alta, acceso con código, cuenta bancaria, calendario, cobro, pago, «¡Ya cayó!», reagendar y mensajes |
-| 3 | [Cómo piensa el asistente](guia/03-asistente.md) | «Tu equipo», el ciclo del asistente, los planes, la memoria y el worker |
-| 4 | [Seguridad y datos](guia/04-seguridad.md) | Capas de protección, sesiones, límites de la IA y qué guardamos |
-| 5 | [Arquitectura](guia/05-arquitectura.md) | El mapa del sistema y cómo viaja una orden de la app al paciente |
-| 6 | [Tareas del proyecto](guia/06-tareas.md) | YC-01 a YC-12 (Phantom), qué está hecho y qué falta para encender la API v1 |
-| 7 | [Demo para el hackatón](guia/07-demo-hackaton.md) | Guion de 3 minutos, checklist, preguntas y glosario |
+| 1 | [Qué es y para quién](producto/01-que-es.md) | El problema, la solución, las tres superficies |
+| 2 | [El recorrido de una cita y un cobro](producto/02-recorrido.md) | Paso a paso, de la profesional y del paciente |
+| 3 | [El equipo](producto/03-equipo.md) | En Corto, La Agenda, El Recordatorio, Memoria, Quién es quién y El Banco |
+| 4 | [Qué pasa en cada superficie](producto/04-superficies.md) | App, web y WhatsApp, pantalla por pantalla |
+| 5 | [Lo que nunca hace](producto/05-confianza.md) | Confianza, seguridad y datos en lenguaje llano |
+| 6 | [Cómo sería como negocio](producto/06-negocio.md) | **Propuesta sin decidir** |
 
-## Vistas interactivas
+## Acto 2 · Cómo está hecho
 
-Diagramas Archify que se abren en el navegador sin servidor: [índice de vistas](archify/index.html) · [cómo actualizarlas](archify/README.md).
+| Página | Qué explica |
+| --- | --- |
+| [Arquitectura](arquitectura/README.md) | Quién habla con quién, las piezas y la regla de oro |
+| [El cobro, de la propuesta a «¡Ya cayó!»](arquitectura/cobro.md) | Secuencia completa y regla de verificación |
+| [WhatsApp del paciente](arquitectura/paciente-whatsapp.md) | Flujo, plantillas, ventana de 24 h, BAJA |
+| [Entrar con Google](arquitectura/entrar-con-google.md) | Login de la web y de la app, tokens |
+| [Mapa de datos](arquitectura/datos.md) | Colecciones y quién puede escribirlas |
+| [Código del backend](arquitectura/codigo.md) | Capas y paquetes |
+| [Integraciones](arquitectura/README.md#integraciones) y [decisiones históricas](arquitectura/README.md#decisiones-históricas-adr) | Kapso, pey, CEP, Google; ADR 0014–0020 |
+| [Atlas visual (Archify)](archify/README.md) | Vistas interactivas; varias **desactualizadas** |
 
-## Referencia técnica
+## Acto 3 · Dónde corre
 
-Para quien va a leer o cambiar el código: [índice técnico](tecnico/README.md). El contrato de la API v1 vive en el backend: [openapi.yaml](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/openapi.yaml) y [DECISIONS.md](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md). Lo que se está retirando está en [En retiro](tecnico/deuda-arquitectura.md#en-retiro).
+| Página | Qué explica |
+| --- | --- |
+| [Infraestructura](infraestructura/README.md) | Qué corre en AWS, cómo llega un merge a producción y los pasos a mano |
+| [Seguridad y CybOps](../SECURITY.md) | Controles de CI y operación |
+| [E2E por recorrido](desarrollo/e2e.md) | Qué pruebas de punta a punta corre cada cambio |
+| [AGENTS.md](../AGENTS.md) | Cómo se trabaja en estos repos (personas y agentes de código) |
 
-## Formato de esta documentación
+## Acto 4 · Qué falta
 
-Todas las páginas de la guía siguen el mismo molde:
+| Página | Qué explica |
+| --- | --- |
+| [Estado (15 dic 2026)](estado/README.md) | Qué funciona y está probado, qué está en el código sin desplegar y qué está pendiente |
+| [Deuda](estado/deuda.md) | Deuda de este repo, lo retirado y enlaces a la deuda de cada repo |
+| [Hackatón](hackaton/README.md) | Criterios, dónde se demuestra cada uno y qué falta para calificar |
+| [Guion de la demo](hackaton/demo.md) | Video de 3 minutos, preguntas de los jueces y glosario |
 
-1. Título numerado: `# N · Tema`.
-2. Una línea **«En una frase»** al inicio.
-3. Pasos numerados para los procesos y un diagrama (Mermaid) por idea importante.
-4. Tablas para comparar; nada de jerga sin explicarla en el [glosario](guia/07-demo-hackaton.md#glosario).
-5. Etiquetas de estado: **Implementado**, **Implementado, apagado en producción** y **Propuesto (sin verificar con dinero real)**.
-6. Enlace «Siguiente» al final.
+## Cómo escribir aquí
+
+- Español de México, frases cortas, sin superlativos.
+- Lo que no se pudo comprobar en el código dice **sin verificar**.
+- Una página por tema; si un tema ya tiene página, se edita esa.
+- Diagramas en Mermaid, pequeños y con etiquetas en español.
+- `pnpm docs:check` revisa los enlaces.
