@@ -13,18 +13,18 @@
 <body><main>
   <header><span class="eyebrow">En Corto · Guía visual</span>
     <h1>La profesional en la app y la web; el paciente en WhatsApp</h1>
-    <p>Mariana entra con su número y un código, da de alta su consultorio y opera desde la app o el dashboard: pide, aprueba y recibe «¡Ya cayó!» solo cuando el banco confirma. Cada enlace abre un diagrama interactivo que funciona sin conexión.</p>
+    <p>Mariana entra con su cuenta de Google, da de alta su consultorio y opera desde la app o el dashboard: pide, aprueba y recibe «¡Ya cayó!» solo cuando el banco confirma. Cada enlace abre un diagrama interactivo que funciona sin conexión.</p>
   </header>
-  <div class="estado" role="note"><strong>Estado de producción.</strong><p>Todo lo que muestran estas vistas está implementado en <code>main</code> y probado con simuladores, pero producción corre con <code>API_V1=off</code>: la app y el dashboard aún no operan ahí y producción sigue sirviendo el camino viejo hasta su retiro. Todavía no hay un pago real verificado de punta a punta.</p></div>
+  <div class="estado" role="note"><strong>Vistas desactualizadas (15 dic 2026).</strong><p>Se generaron antes de entrar con Google, del chat primero y del alma del equipo. <strong>Acceso</strong>, <strong>Recorrido</strong> y <strong>E2E</strong> describen la entrada con código por WhatsApp o recorridos que ya no existen: no las uses como referencia. Lo vigente está en <code>docs/arquitectura/</code> (diagramas Mermaid). Todavía no hay un pago real verificado de punta a punta.</p></div>
   <section aria-labelledby="vistas"><h2 id="vistas">Las vistas</h2><ol>
-    <li><a href="mariana.html">01 · El recorrido de Mariana y del paciente</a><p>Código, alta, cuenta bancaria y calendario; pedir y aprobar; el paciente aparta, elige y paga por WhatsApp y su banco.</p></li>
+    <li><a href="mariana.html">01 · El recorrido de Mariana y del paciente</a><p>(Desactualizada: entrada con código.) Alta, cuenta bancaria y calendario; pedir y aprobar; el paciente aparta, elige y paga por WhatsApp y su banco.</p></li>
     <li><a href="sistema.html">02 · Arquitectura</a><p>App, dashboard, API, worker, Mongo, Kapso, pey, Google Calendar por MCP y push de Expo.</p></li>
-    <li><a href="acceso.html">03 · Acceso con código y token</a><p>Teléfono → código de 6 dígitos por plantilla de WhatsApp → tokens bearer que rotan.</p></li>
+    <li><a href="acceso.html">03 · Acceso con código y token</a><p>(Desactualizada: hoy se entra con Google.) Teléfono → código de 6 dígitos por plantilla de WhatsApp → tokens bearer que rotan.</p></li>
     <li><a href="plantillas.html">04 · Mensajería del paciente</a><p>Plantillas fuera de la ventana de 24 h; mensajes libres dentro; avisos a la profesional por SSE y push.</p></li>
     <li><a href="plan.html">05 · Un plan de punta a punta</a><p>Proponer, aprobar, ejecutar y verificar: quién hace cada cosa y quién nunca escribe cobros.</p></li>
     <li><a href="datos.html">06 · Flujo de datos</a><p>Qué guarda cada colección por consultorio y qué sale a la app y al paciente.</p></li>
     <li><a href="cobro.html">07 · Cobro CoDi</a><p>Implementado y probado con simuladores; el primer pago real verificado sigue pendiente.</p></li>
-    <li><a href="e2e.html">08 · E2E por impacto</a><p>Qué recorrido corre cada cambio y cuáles quedarán obsoletos con el retiro.</p></li>
+    <li><a href="e2e.html">08 · E2E por impacto</a><p>(Desactualizada: lista recorridos retirados.) Qué recorrido corre cada cambio.</p></li>
   </ol></section>
   <footer>Especificaciones editables, colores y cómo regenerar en <a href="README.md">la guía de mantenimiento</a>.</footer>
 </main></body></html>

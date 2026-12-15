@@ -2,20 +2,34 @@
 
 **[Abrir las vistas interactivas](index.html).** Descarga o abre `docs/archify/index.html` en el navegador. Cada diagrama también se puede abrir por separado, sin servidor, conexión ni cuenta de Archify. En la vista Markdown de GitHub puedes consultar los SVG de la [arquitectura](sistema.svg) y del [recorrido de Mariana](mariana.svg).
 
-Cuentan una sola forma de trabajar: la profesional en la app móvil y el dashboard web (API v1) y WhatsApp solo para el paciente. Cada vista distingue **Implementado** (en `main`, probado con simuladores), **Implementado, apagado en producción** (todo lo que depende de `API_V1`, que en producción está en `off`) y **Propuesto** (sin verificar con dinero real, o aún en PR como el alma del equipo). El camino viejo de la operadora no se dibuja; solo aparece como nota de estado (ver [En retiro](../tecnico/deuda-arquitectura.md#en-retiro)).
+Cuentan una sola forma de trabajar: la profesional en la app móvil y la web (API v1) y WhatsApp solo para el paciente.
 
-| Pregunta | Vista Archify | Especificación editable | Referencia del proyecto |
+> **Atención: las vistas se generaron antes del 15 de diciembre de 2026** (antes de entrar con Google, del chat primero y de integrar el alma del equipo). Los diagramas Mermaid de [arquitectura](../arquitectura/README.md) son la referencia vigente. Ver [vistas desactualizadas](#vistas-desactualizadas).
+
+| Pregunta | Vista Archify | Especificación editable | Referencia vigente |
 | --- | --- | --- | --- |
-| ¿Qué hace Mariana en la app o la web y qué vive el paciente en WhatsApp? | [Recorrido](mariana.html) | [workflow](mariana.workflow.json) | [Cómo funciona](../guia/02-como-funciona.md), [acceso](../tecnico/acceso-empresa.md) |
-| ¿Quién recibe, ejecuta y guarda cada operación? | [Arquitectura](sistema.html) | [architecture](sistema.architecture.json) | [Capas y procesos](../tecnico/architecture.md), [decisiones de la API v1](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md) |
-| ¿Cómo entra la profesional? | [Acceso con código y token](acceso.html) | [sequence](acceso.sequence.json) | [Acceso](../tecnico/acceso-empresa.md), [contrato v1](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/openapi.yaml) |
-| ¿Qué es plantilla y qué es mensaje libre? | [Mensajería del paciente](plantillas.html) | [sequence](plantillas.sequence.json) | [Flujos de WhatsApp](../tecnico/flujos-whatsapp.md), [plantillas](../tecnico/prueba-plantillas.md) |
-| ¿Qué pasa entre pedir algo y que se haga? | [Un plan de punta a punta](plan.html) | [sequence](plan.sequence.json) | [Arquitectura](../tecnico/architecture.md), [verificación de pagos](../tecnico/integrations/verificacion-pagos.md) |
-| ¿Qué guardamos por consultorio? | [Flujo de datos](datos.html) | [dataflow](datos.dataflow.json) | [Modelos](../tecnico/modelos.md) |
-| ¿Qué falta para decir «¡Ya cayó!» con dinero real? | [Cobro CoDi](cobro.html) | [workflow](cobro.workflow.json) | [pey](../tecnico/integrations/pey.md), [regla de verificación](../tecnico/integrations/verificacion-pagos.md) |
-| ¿Qué E2E corre para cada cambio? | [Selección por impacto](e2e.html) | [workflow](e2e.workflow.json) | [Política E2E](../tecnico/e2e.md), [selector](../../scripts/e2e/impact.mjs) |
+| ¿Qué hace Mariana en la app o la web y qué vive el paciente en WhatsApp? | [Recorrido](mariana.html) | [workflow](mariana.workflow.json) | [El recorrido](../producto/02-recorrido.md) |
+| ¿Quién recibe, ejecuta y guarda cada operación? | [Arquitectura](sistema.html) | [architecture](sistema.architecture.json) | [Arquitectura](../arquitectura/README.md) |
+| ¿Cómo entra la profesional? | [Acceso](acceso.html) | [sequence](acceso.sequence.json) | [Entrar con Google](../arquitectura/entrar-con-google.md) |
+| ¿Qué es plantilla y qué es mensaje libre? | [Mensajería del paciente](plantillas.html) | [sequence](plantillas.sequence.json) | [WhatsApp del paciente](../arquitectura/paciente-whatsapp.md) |
+| ¿Qué pasa entre pedir algo y que se haga? | [Un plan de punta a punta](plan.html) | [sequence](plan.sequence.json) | [El cobro](../arquitectura/cobro.md) |
+| ¿Qué guardamos por consultorio? | [Flujo de datos](datos.html) | [dataflow](datos.dataflow.json) | [Mapa de datos](../arquitectura/datos.md) |
+| ¿Qué falta para decir «¡Ya cayó!» con dinero real? | [Cobro CoDi](cobro.html) | [workflow](cobro.workflow.json) | [El cobro](../arquitectura/cobro.md), [pey](../arquitectura/integraciones/pey.md) |
+| ¿Qué E2E corre para cada cambio? | [Selección por impacto](e2e.html) | [workflow](e2e.workflow.json) | [E2E](../desarrollo/e2e.md), [selector](../../scripts/e2e/impact.mjs) |
 
-Fuente de los hechos: `origin/main` de cada submódulo al 15 dic 2026 (backend `docs/api/DECISIONS.md` y `openapi.yaml`, mobile, dashboard, infra). Ninguna vista acredita un pago real ni que la API v1 esté encendida en producción.
+## Vistas desactualizadas
+
+Revisadas el 15 dic 2026 contra las especificaciones `*.json`. No se regeneraron: requieren descargar Archify y Chromium (pasos abajo).
+
+| Vista | Qué está mal | Gravedad |
+| --- | --- | --- |
+| `acceso` | Describe la entrada con teléfono y código de 6 dígitos por WhatsApp. Hoy se entra solo con Google | **Incorrecta**: no usar |
+| `mariana` | Entrada con código de 6 dígitos por WhatsApp y una plantilla del código para la profesional; el alma aparece «en PR» | **Incorrecta** en la entrada |
+| `e2e` | Menciona el recorrido `business-access` y el OTP, que ya no existen en el selector | **Incorrecta** |
+| `sistema` | El alma aparece «en PR» (ya está en `main`); notas de `API_V1` apagada sin fecha | Parcial |
+| `datos` | Incluye el código de acceso (HMAC) como vigente; notas «en PR» | Parcial |
+| `plan` | Nombra la pantalla «Planes» (hoy «Por aprobar», dentro del chat) | Menor |
+| `plantillas`, `cobro` | Notas de estado «en PR» y de `API_V1` sin fecha | Menor |
 
 ## Colores de la marca
 
