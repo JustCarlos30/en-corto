@@ -2,51 +2,213 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Acceso de empresa · Secuencia implementada",
+    "title": "Acceso de la profesional · código por WhatsApp y token bearer",
     "locale": "es",
     "quality_profile": "showcase",
-    "output": "docs/archify/acceso.html"
+    "output": "docs/archify/acceso.html",
+    "parentHref": "index.html"
   },
   "participants": [
-    { "id": "chat", "type": "external", "label": "WhatsApp", "sublabel": "Vía Kapso · live", "explanation": "Chat de Mariana preautorizada. Kapso entrega el webhook firmado y recibe el envío del enlace al mismo chat." },
-    { "id": "api", "type": "backend", "label": "API", "sublabel": "Firma y sesión" },
-    { "id": "mongo", "type": "database", "label": "Mongo", "sublabel": "Empresa + modo" },
-    { "id": "worker", "type": "backend", "label": "Worker", "sublabel": "Emite y envía" },
-    { "id": "browser", "type": "frontend", "label": "Navegador", "sublabel": "Mariana" }
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App o dashboard",
+      "sublabel": "La profesional",
+      "explanation": "Cliente de la API v1. Guarda el access token en memoria; el refresh en el almacenamiento seguro del dispositivo (app) o en memoria y sessionStorage (dashboard en modo bearer)."
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "/v1/auth/*"
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "Mongo",
+      "sublabel": "app_otp · app_sessions",
+      "href": "datos.html"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "Genera y envía"
+    },
+    {
+      "id": "wa",
+      "type": "messagebus",
+      "label": "WhatsApp",
+      "sublabel": "Kapso · plantilla"
+    }
   ],
   "segments": [
-    { "from": 142, "to": 390, "label": "1 · Webhook y persistencia" },
-    { "from": 410, "to": 700, "label": "2 · Reclamo y envío" },
-    { "from": 720, "to": 1090, "label": "3 · Apertura y canje explícito" },
-    { "from": 1110, "to": 1450, "label": "4 · Identidad y vuelta al chat" }
+    {
+      "from": 140,
+      "to": 322,
+      "label": "1 · Pedir el código"
+    },
+    {
+      "from": 342,
+      "to": 524,
+      "label": "2 · Enviar el código"
+    },
+    {
+      "from": 544,
+      "to": 749,
+      "label": "3 · Verificar y abrir sesión"
+    },
+    {
+      "from": 769,
+      "to": 1031,
+      "label": "4 · Usar, rotar y salir"
+    }
   ],
   "messages": [
-    { "id": "webhook", "from": "chat", "to": "api", "y": 175, "label": "POST /webhooks/kapso · Entrar", "variant": "security", "note": "HMAC-SHA256; negocio, remitente y antigüedad válidos" },
-    { "id": "encolar", "from": "api", "to": "mongo", "y": 265, "label": "queueLogin", "note": "Índices únicos: mensaje y operadora/minuto; businessId + modo" },
-    { "id": "persistido", "from": "mongo", "to": "api", "y": 340, "label": "Persistido o duplicado ignorado", "variant": "return" },
-    { "id": "ack", "from": "api", "to": "chat", "y": 375, "label": "200 · sin enlace", "variant": "return" },
-    { "id": "reclamo", "from": "worker", "to": "mongo", "y": 445, "label": "claimLogin · atómico", "variant": "emphasis" },
-    { "id": "trabajo", "from": "mongo", "to": "worker", "y": 480, "label": "Solicitud reclamada", "variant": "return" },
-    { "id": "emitir", "from": "worker", "to": "mongo", "y": 520, "label": "issueLink · hash SHA-256", "variant": "security", "note": "Revalida operadora; token aleatorio; vencimiento 10 min" },
-    { "id": "emitido", "from": "mongo", "to": "worker", "y": 600, "label": "Emisión persistida", "variant": "return" },
-    { "id": "enviar", "from": "worker", "to": "chat", "y": 645, "label": "Enviar enlace al mismo chat", "variant": "dashed", "note": "Solo live; sin reintentar un envío incierto" },
-    { "id": "abrir", "from": "browser", "to": "api", "y": 755, "label": "GET /acceso", "note": "Token en fragmento; GET y vista previa no lo consumen" },
-    { "id": "pagina", "from": "api", "to": "browser", "y": 835, "label": "Página de acceso", "variant": "return" },
-    { "id": "canjear", "from": "browser", "to": "api", "y": 880, "label": "Clic → POST /auth/exchange", "variant": "security", "note": "Mismo origen; token en cuerpo del POST" },
-    { "id": "cuota", "from": "api", "to": "mongo", "y": 945, "label": "Reservar cupo de canje", "variant": "security" },
-    { "id": "hash", "from": "api", "to": "mongo", "y": 980, "label": "Con cupo: canje único", "variant": "security", "note": "Vigente y sin usar → sesión 8 h" },
-    { "id": "cookie", "from": "api", "to": "browser", "y": 1045, "label": "200 + cookie de sesión", "variant": "return", "note": "Revalida operadora; HttpOnly, Secure, SameSite=Strict" },
-    { "id": "uso", "from": "browser", "to": "api", "y": 1150, "label": "GET /auth/me + cookie" },
-    { "id": "contar", "from": "api", "to": "mongo", "y": 1195, "label": "Validar sesión y pertenencia", "note": "Grant activo: mismo operador, empresa y modo" },
-    { "id": "metricas", "from": "api", "to": "browser", "y": 1280, "label": "Identidad · regresar a WhatsApp", "variant": "return" },
-    { "id": "logout", "from": "browser", "to": "api", "y": 1320, "label": "POST /auth/logout · mismo origen", "variant": "security" },
-    { "id": "revocar", "from": "api", "to": "mongo", "y": 1365, "label": "Revocar hash de sesión", "variant": "security" },
-    { "id": "borrar", "from": "api", "to": "browser", "y": 1410, "label": "200 · cookie Max-Age=0", "variant": "return" }
+    {
+      "id": "otp",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/auth/otp · teléfono",
+      "variant": "security",
+      "note": "Topes: 1/min y 5/h por teléfono, 20/h por IP",
+      "y": 170
+    },
+    {
+      "id": "cola",
+      "from": "api",
+      "to": "mongo",
+      "label": "Encolar pedido de código",
+      "y": 233
+    },
+    {
+      "id": "acepta",
+      "from": "api",
+      "to": "app",
+      "label": "202 siempre",
+      "variant": "return",
+      "note": "Exista o no la cuenta: no revela quién tiene cuenta",
+      "y": 273
+    },
+    {
+      "id": "reclama",
+      "from": "worker",
+      "to": "mongo",
+      "label": "Reclamar · guardar HMAC",
+      "variant": "security",
+      "note": "6 dígitos; vence en 5 min; un código nuevo invalida el anterior",
+      "y": 372
+    },
+    {
+      "id": "plantilla",
+      "from": "worker",
+      "to": "wa",
+      "label": "Plantilla de autenticación",
+      "variant": "dashed",
+      "note": "Botón «copiar código»; requiere aprobación de Meta",
+      "y": 435
+    },
+    {
+      "id": "llega",
+      "from": "wa",
+      "to": "app",
+      "label": "El código llega a su WhatsApp",
+      "variant": "dashed",
+      "y": 498
+    },
+    {
+      "id": "verify",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/auth/otp/verify",
+      "variant": "security",
+      "note": "5 intentos por código y 10/h por teléfono",
+      "y": 574
+    },
+    {
+      "id": "sesion",
+      "from": "api",
+      "to": "mongo",
+      "label": "Comparar HMAC · crear sesión",
+      "variant": "security",
+      "note": "Solo se guarda el SHA-256 de cada token",
+      "y": 637
+    },
+    {
+      "id": "tokens",
+      "from": "api",
+      "to": "app",
+      "label": "Access 15 min + refresh 30 días",
+      "variant": "return",
+      "note": "Alcance signup (sin cuenta: alta) u operator",
+      "y": 700
+    },
+    {
+      "id": "me",
+      "from": "app",
+      "to": "api",
+      "label": "GET /v1/me · Authorization: Bearer",
+      "note": "Cada petición revalida la sesión y el registro de operadoras",
+      "y": 799
+    },
+    {
+      "id": "refresh",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/auth/refresh",
+      "variant": "security",
+      "note": "Rota en cada uso; reusar uno ya canjeado revoca toda la familia",
+      "y": 862
+    },
+    {
+      "id": "rotar",
+      "from": "api",
+      "to": "mongo",
+      "label": "Marcar canjeado · emitir par nuevo",
+      "y": 925
+    },
+    {
+      "id": "logout",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/auth/logout",
+      "variant": "security",
+      "y": 965
+    },
+    {
+      "id": "revoca",
+      "from": "api",
+      "to": "mongo",
+      "label": "Revocar sesión y sus dispositivos",
+      "variant": "return",
+      "y": 1005
+    }
   ],
   "cards": [
-    { "dot": "cyan", "title": "Idempotencia y persistencia", "items": ["Solicitud e índices únicos aislados por businessId + modo.", "El mensaje del proveedor se persiste como hash.", "El worker reclama una solicitud; guarda el hash antes del envío."] },
-    { "dot": "rose", "title": "Canje y límite de acceso", "items": ["Cuota atómica por par TCP y empresa, antes de consumir el enlace. Al agotarse: 429, Retry-After y ningún canje. Si falla la reserva: 503 sin cookie.", "Enlace: 10 min; un enlace consumido o vencido no abre sesión.", "Sesión: 8 h; se guardan hashes, no tokens en claro."] },
-    { "dot": "emerald", "title": "El navegador solo autentica", "items": ["/acceso y /auth/me, /auth/exchange, /auth/logout: sin métricas ni botones operativos.", "En empresa: GET /empresa/uso, /templates, /template-tests y /test-chat/replies/latest devuelven 404 incluso con cookie; tampoco hay POST operativo.", "Regresa al chat: Uso, Recordatorio, Confirmación, Última respuesta, Ayuda o Salir. Logout web y Salir revocan acceso."] },
-    { "dot": "amber", "title": "El grant no autoriza retroactivamente", "items": ["API encola comandos firmados en operator_chat_commands con messageKey único y el grant existente al enviarlos.", "Worker revalida grant y directorio antes de ejecutar/divulgar. Sin grant pide Entrar y repetir; nunca ejecuta el pendiente tras el canje.", "El paciente responde por webhook sin sesión; no tiene permisos operativos ni cobra. Lab preview sin empresa separado."] }
+    {
+      "dot": "cyan",
+      "title": "Tu número es tu cuenta",
+      "items": [
+        "Sin contraseña ni correo: la identidad es el teléfono verificado (forma canónica 52 + 10 dígitos).",
+        "Tokens opacos de 32 bytes; Mongo guarda solo su digest. Revocar es inmediato: teléfono perdido, baja o «cerrar otras sesiones».",
+        "El api no tiene credenciales de envío: el worker manda el código; api y worker solo se hablan por Mongo."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Eventos con el mismo bearer",
+      "items": [
+        "/v1/events (SSE) lleva el bearer en la cabecera, nunca en la URL; ping cada 25 s y corte a los 10 min.",
+        "En preview el código sale en testCode y en el log; en live nunca."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Estado y camino viejo",
+      "items": [
+        "Implementado, apagado en producción (API_V1=off); en live, sin plantilla aprobada, /v1/auth/otp responde 503.",
+        "El acceso anterior de la operadora (WhatsApp y /panel con Google) está en retiro: ver «En retiro» en la deuda de arquitectura."
+      ]
+    }
   ]
 }

@@ -4,27 +4,27 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>En Corto · Guía visual</title>
   <style>
-    :root{color-scheme:light dark;--bg:#f1f6f3;--paper:#fff;--fg:#15352e;--muted:#49675d;--line:#b8cdc2;--link:#005843;--plan:#79511c}
-    @media(prefers-color-scheme:dark){:root{--bg:#101d1a;--paper:#172a24;--fg:#e6f3ec;--muted:#adc8b9;--line:#395249;--link:#89ebbc;--plan:#f1c583}}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(1.3rem,5vw,4rem)}h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.3em 0}h2{margin:2rem 0 .6rem}p{max-width:66ch;color:var(--muted)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700}ol{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}li,.plan{background:var(--paper);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.5rem}li p,.plan p{margin:.35rem 0 0}a{color:var(--link);font-weight:650;text-underline-offset:.16em}a:focus-visible{outline:3px solid currentColor;outline-offset:.15em}.plan{border-left:.35rem solid var(--plan)}footer{margin-top:2rem;color:var(--muted);font-size:.9rem}
+    /* Mismos tokens que la landing y que scripts/archify-theme.mjs. */
+    :root{color-scheme:dark light;--bg:#0e0f0c;--paper:#1b1d15;--fg:#f2f3ec;--muted:#a9ac9e;--line:#2a2d22;--link:#c8f135;--alerta:#e9b872}
+    @media(prefers-color-scheme:light){:root{--bg:#f2f3ec;--paper:#fbfbf7;--fg:#0e0f0c;--muted:#474b41;--line:#d8d7cd;--link:#2f6b12;--alerta:#8a5a12}}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 "Hanken Grotesk",system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(1rem,5vw,4rem)}h1{font-family:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.3em 0;overflow-wrap:anywhere}h2{margin:2rem 0 .6rem}p{max-width:66ch;color:var(--muted)}.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;font-weight:700;color:var(--link)}ol{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}li,.estado{background:var(--paper);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:.5rem}li p,.estado p{margin:.35rem 0 0}a{color:var(--link);font-weight:650;text-underline-offset:.16em}a:focus-visible{outline:3px solid currentColor;outline-offset:.15em}.estado{border-left:.35rem solid var(--alerta)}.estado strong{color:var(--fg)}footer{margin-top:2rem;color:var(--muted);font-size:.9rem}
   </style>
 </head>
 <body><main>
-  <header><span class="eyebrow">En Corto · Guía visual del hackatón</span>
-    <h1>Del WhatsApp de Mariana al backend</h1>
-    <p>La web solo autentica. Mariana escribe Entrar, canjea el enlace y vuelve a WhatsApp para operar. Cada enlace abre un diagrama interactivo que puedes consultar sin conexión.</p>
+  <header><span class="eyebrow">En Corto · Guía visual</span>
+    <h1>La profesional en la app y la web; el paciente en WhatsApp</h1>
+    <p>Mariana entra con su número y un código, da de alta su consultorio y opera desde la app o el dashboard: pide, aprueba y recibe «¡Ya cayó!» solo cuando el banco confirma. Cada enlace abre un diagrama interactivo que funciona sin conexión.</p>
   </header>
-  <section aria-labelledby="hoy"><h2 id="hoy">Lo que está implementado</h2><ol>
-    <li><a href="mariana.html">01 · El recorrido de Mariana</a><p>Entrar → canje web → chat: Uso, Recordatorio, Confirmación, Última respuesta, Ayuda y Salir. El paciente responde sin sesión y no cobra.</p></li>
-    <li><a href="sistema.html">02 · Mapa del sistema</a><p>Cómo se reparten el trabajo la API, el worker, Mongo y Kapso.</p></li>
-    <li><a href="acceso.html">03 · Acceso y sesión</a><p>Enlace de 10 min, grant de hasta 8 h y vuelta al chat. La web no tiene métricas ni botones operativos; las rutas operativas dan 404 aun con cookie.</p></li>
-    <li><a href="plantillas.html">04 · Plantillas y respuestas</a><p>Kapso firmado → cola única → worker revalida acceso. Texto a operadora, plantilla live al paciente configurado; preview sin red.</p></li>
-    <li><a href="datos.html">05 · Datos por empresa</a><p>Comandos ligados al grant, datos aislados y uso calculado en Mongo para responder por chat. Sin grant: Entrar y repetir, nunca ejecución retroactiva.</p></li>
-    <li><a href="e2e.html">06 · E2E por impacto</a><p>Qué recorrido elige el diff y cuándo hace falta arrancar Docker.</p></li>
+  <div class="estado" role="note"><strong>Estado de producción.</strong><p>Todo lo que muestran estas vistas está implementado en <code>main</code> y probado con simuladores, pero producción corre con <code>API_V1=off</code>: la app y el dashboard aún no operan ahí y producción sigue sirviendo el camino viejo hasta su retiro. Todavía no hay un pago real verificado de punta a punta.</p></div>
+  <section aria-labelledby="vistas"><h2 id="vistas">Las vistas</h2><ol>
+    <li><a href="mariana.html">01 · El recorrido de Mariana y del paciente</a><p>Código, alta, cuenta bancaria y calendario; pedir y aprobar; el paciente aparta, elige y paga por WhatsApp y su banco.</p></li>
+    <li><a href="sistema.html">02 · Arquitectura</a><p>App, dashboard, API, worker, Mongo, Kapso, pey, Google Calendar por MCP y push de Expo.</p></li>
+    <li><a href="acceso.html">03 · Acceso con código y token</a><p>Teléfono → código de 6 dígitos por plantilla de WhatsApp → tokens bearer que rotan.</p></li>
+    <li><a href="plantillas.html">04 · Mensajería del paciente</a><p>Plantillas fuera de la ventana de 24 h; mensajes libres dentro; avisos a la profesional por SSE y push.</p></li>
+    <li><a href="plan.html">05 · Un plan de punta a punta</a><p>Proponer, aprobar, ejecutar y verificar: quién hace cada cosa y quién nunca escribe cobros.</p></li>
+    <li><a href="datos.html">06 · Flujo de datos</a><p>Qué guarda cada colección por consultorio y qué sale a la app y al paciente.</p></li>
+    <li><a href="cobro.html">07 · Cobro CoDi</a><p>Implementado y probado con simuladores; el primer pago real verificado sigue pendiente.</p></li>
+    <li><a href="e2e.html">08 · E2E por impacto</a><p>Qué recorrido corre cada cambio y cuáles quedarán obsoletos con el retiro.</p></li>
   </ol></section>
-  <p>El laboratorio HTTP preview sin empresa sigue separado. Sus rutas y datos no habilitan operación web en empresa.</p>
-  <section aria-labelledby="despues"><h2 id="despues">Siguiente etapa · Propuesta</h2>
-    <div class="plan"><a href="cobro-propuesto.html">07 · De la cita al «¡Ya cayó!»</a><p>El push en el banco, la verificación con pey y el aviso a Mariana son el diseño del demo. Este mapa no acredita un cobro real.</p></div>
-  </section>
-  <footer>Especificaciones editables y fuentes del repositorio en <a href="README.md">la guía de mantenimiento</a>.</footer>
+  <footer>Especificaciones editables, colores y cómo regenerar en <a href="README.md">la guía de mantenimiento</a>.</footer>
 </main></body></html>

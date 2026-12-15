@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Un plan desde la app · proponer, aprobar, ejecutar, verificar",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/archify/plan.html",
+    "parentHref": "index.html"
+  },
+  "participants": [
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App o dashboard",
+      "sublabel": "La profesional"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "Propone y encola"
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "Mongo",
+      "sublabel": "Planes, cobros, outbox",
+      "href": "datos.html"
+    },
+    {
+      "id": "worker",
+      "type": "backend",
+      "label": "Worker",
+      "sublabel": "Planifica y ejecuta"
+    },
+    {
+      "id": "prov",
+      "type": "cloud",
+      "label": "Proveedores",
+      "sublabel": "pey · Kapso · Calendar",
+      "explanation": "pey (cobro CoDi y consulta de la transacción), Kapso (WhatsApp del paciente) y Google Calendar por MCP."
+    }
+  ],
+  "segments": [
+    {
+      "from": 140,
+      "to": 407,
+      "label": "1 · Proponer"
+    },
+    {
+      "from": 427,
+      "to": 609,
+      "label": "2 · Aprobar"
+    },
+    {
+      "from": 629,
+      "to": 800,
+      "label": "3 · Ejecutar"
+    },
+    {
+      "from": 820,
+      "to": 1082,
+      "label": "4 · Verificar el pago"
+    }
+  ],
+  "messages": [
+    {
+      "id": "pide",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/chat/messages o /v1/plans",
+      "note": "Chat (202) o formulario; un formulario usa la misma validación que el asistente",
+      "y": 170
+    },
+    {
+      "id": "cola",
+      "from": "api",
+      "to": "mongo",
+      "label": "Guardar mensaje o plan pending",
+      "note": "El api solo escribe assistant_plans, nunca cobros",
+      "y": 244
+    },
+    {
+      "id": "planea",
+      "from": "worker",
+      "to": "mongo",
+      "label": "Planificador → pasos validados",
+      "variant": "emphasis",
+      "note": "Un asistente con herramientas; lista fija de operaciones (parseOperation)",
+      "y": 307
+    },
+    {
+      "id": "creado",
+      "from": "api",
+      "to": "app",
+      "label": "SSE plan.created + push",
+      "variant": "return",
+      "y": 381
+    },
+    {
+      "id": "aprobar",
+      "from": "app",
+      "to": "api",
+      "label": "POST /v1/plans/{id}/approve",
+      "variant": "security",
+      "note": "Todo o pasos elegidos; el toque es la aprobación",
+      "y": 457
+    },
+    {
+      "id": "reclamar",
+      "from": "api",
+      "to": "mongo",
+      "label": "claimPlanSteps atómico → queued",
+      "variant": "security",
+      "note": "Solo si el plan sigue vigente; si no, 409",
+      "y": 520
+    },
+    {
+      "id": "espera",
+      "from": "api",
+      "to": "app",
+      "label": "Hasta 4 s: resultado o pending",
+      "variant": "return",
+      "y": 583
+    },
+    {
+      "id": "toma",
+      "from": "worker",
+      "to": "mongo",
+      "label": "Tomar pasos · releer datos",
+      "variant": "security",
+      "note": "Cada condición se revisa otra vez al ejecutar",
+      "y": 659
+    },
+    {
+      "id": "efecto",
+      "from": "worker",
+      "to": "prov",
+      "label": "Cobro CoDi, plantilla o evento",
+      "variant": "emphasis",
+      "y": 722
+    },
+    {
+      "id": "guarda",
+      "from": "worker",
+      "to": "mongo",
+      "label": "payment_charges + plan.updated",
+      "note": "Solo el worker escribe cobros",
+      "y": 762
+    },
+    {
+      "id": "webhook",
+      "from": "prov",
+      "to": "api",
+      "label": "Webhook firmado de pey",
+      "variant": "security",
+      "note": "Se encola el evento; el api no acredita nada",
+      "y": 850
+    },
+    {
+      "id": "evento",
+      "from": "api",
+      "to": "mongo",
+      "label": "payment_events · pendiente",
+      "y": 913
+    },
+    {
+      "id": "get",
+      "from": "worker",
+      "to": "prov",
+      "label": "GET /transaction/{id}",
+      "variant": "security",
+      "note": "PAID, mismo id, monto, MXN, CODI y tipo",
+      "y": 953
+    },
+    {
+      "id": "verificado",
+      "from": "worker",
+      "to": "mongo",
+      "label": "verified + payment.verified",
+      "variant": "emphasis",
+      "y": 1016
+    },
+    {
+      "id": "yacayo",
+      "from": "api",
+      "to": "app",
+      "label": "«¡Ya cayó!» por SSE y push",
+      "variant": "return",
+      "y": 1056
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Propone, aprueba, ejecuta, verifica",
+      "items": [
+        "El modelo o un formulario propone; la profesional aprueba; el worker ejecuta; el servidor verifica.",
+        "Mover y Mensaje también son pasos de plan: se revisan al proponer y otra vez al ejecutar.",
+        "«Tu equipo» en la app solo firma cada paso con un personaje según su tipo; por dentro es un solo planificador."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Lo que no cuenta como pago",
+      "items": [
+        "Una captura, un «ya pagué» o un clic.",
+        "Un webhook sin la consulta PAID coincidente, o una consulta sin webhook firmado.",
+        "Sin pago real verificado todavía: esta secuencia está probada con simuladores (E2E app-v1)."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Si algo falla",
+      "items": [
+        "Rechazar, vencer o reemplazar un plan no ejecuta nada.",
+        "Un resultado incierto con pey queda unknown y no se reintenta solo."
+      ]
+    }
+  ]
+}

@@ -8,39 +8,42 @@ web
 
 ## Users
 
-- **Primary (current surface audience): professionals who charge by WhatsApp** (the landing presents En Corto as a complete product; user decision 2026-12-08). The hackathon is the context, not the audience.
-- **The product's user: an independent professional who charges by WhatsApp** (the demo persona is Mariana, a nutritionist with a list of appointments for the day). She dictates her appointments, approves whom to charge, and wants to know who actually paid without chasing anyone.
-- **The paying patient:** receives a WhatsApp reminder and pays from their own banking app with CoDi.
+- **Primary (current surface audience): independent professionals who schedule and charge their patients** (the landing presents En Corto as a complete product; user decision 2026-12-08). The hackathon is the context, not the audience.
+- **The product's user: an independent professional** (the demo persona is Mariana, a fictional nutritionist with a list of appointments for the day). She works in the mobile app and the web dashboard: she talks to her assistant, approves plans, creates and charges appointments, and wants to know who actually paid without chasing anyone.
+- **The paying patient:** never signs in. Everything reaches them by WhatsApp: the invitation to book, the CoDi payment, reminders and reschedules. They pay from their own banking app with CoDi.
 
 ## Product Purpose
 
-En Corto lets a professional run appointment reminders and payment collection from WhatsApp, and tells her «¡Ya cayó!» only when a payment is verified on the server. WhatsApp is enough on its own; the mobile app and the web dashboard are there for whoever prefers a screen. Success means one verified real payment shown end to end, without screenshots or a "ya te pagué" counting as proof.
+En Corto lets a professional run appointments, reminders and payment collection from one mobile app and one web dashboard, while her patients are reached on WhatsApp, and tells her «¡Ya cayó!» only when a payment is verified on the server. Success means one verified real payment shown end to end, without screenshots or a "ya te pagué" counting as proof. That has not happened yet.
 
 ## Positioning
 
-Two things weigh the same:
-1. **WhatsApp is the main channel.** Everything can be done from the chat, with nothing to install. The mobile app (Expo) and the web dashboard (served at `/app/` on the API origin) are full channels too, built on API v1 and switched on with `API_V1`: sign-up, sign-in, chat with the assistant, plans, charges, payments, patients, memory, connections and push. The older web panel (`/panel`, "Entrar con Google", ADR 0020) stays. Every channel goes through the same backend rules; none adds rules of its own.
-2. **Money is verified, not believed.** For a CoDi push started with pey, a payment counts only when a signed `codi.pn.payment_received` event and a `GET /transaction/{id}` with `status=PAID` and matching ID, amount and type agree. Neither the LLM, a click, nor a screenshot replaces that. The LLM proposes, the professional authorizes, the server verifies. In the app and the dashboard, tapping «Aprobar» is that authorization and runs the same use cases as the «Sí» in WhatsApp; the API never writes payment charges (the worker does), and «¡Ya cayó!» arrives by WhatsApp, live event or push only after the bank confirms.
+One way of working, two things that weigh the same:
+1. **The professional works in the app and the dashboard; WhatsApp belongs to the patient.** The mobile app (Expo) and the web dashboard (React, served at `/app/` on the API origin) are the professional's only surfaces. Both are clients of API v1 (`/v1/*`) and hold no business rules: sign-up, sign-in with a 6-digit code delivered by a WhatsApp authentication template, bank account (CLABE, CoDi registration through pey), Google Calendar connection, chat with «tu equipo», plans, charges, rescheduling, messages to patients inside the 24-hour window with consent, attendance, reminders, payments, patients, memory, patient alerts, and «¡Ya cayó!» over push and live events (SSE). «Tu equipo» (En Corto, La Agenda, El Recordatorio, Memoria, Quién es quién, El Banco) is a presentation layer mapped in the client from plan step types; underneath there is a single assistant with tools. Never present it as a real multi-agent system. WhatsApp reaches the patient with approved templates outside the 24-hour window and with free-form messages and buttons inside it.
+2. **Money is verified, not believed.** The assistant or a form proposes, the professional approves (tapping «Aprobar» is the approval), the worker executes, the server verifies. A payment counts only when a signed pey webhook (`codi.pn.payment_received` for push, `codi.qr.payment_received` for QR) and a `GET /transaction/{id}` with `PAID` and matching ID, amount, `MXN`, `CODI` and type agree. Neither the LLM, a click, nor a screenshot replaces that. The API process never writes payment charges (its Atlas role has no write on `payment_charges`); the worker does. «¡Ya cayó!» arrives only after the bank confirms.
 
-Product source of truth for the story (user, 2026-12-08): `~/Downloads/hackaton-mexico-codi-plan-tecnico.md` («En Corto»). A small server between Kapso and pey; the agent proposes, the professional decides; identity resolution (name → WhatsApp contact → 10-digit phone) is the heart of the agent; per-patient memory (who paid, who missed, who sent a fake capture) is the differentiator; the agenda counts «X de 12» and only moves on verified payments; reminders only to those still missing. The payment side is being built in parallel outside this repo (user, 2026-12-08); the landing presents the full product as working. Where the plan and the newer repo decision differ (plan: webhook + CEP; repo: signed webhook + `GET /transaction/{id}` PAID for pey push, CEP as supporting evidence; SPEI-outside-pey rule still open), technical claims follow the repo.
+Production status, stated plainly: the code is on `main` of every submodule, but production runs with `API_V1=off`, so `/v1` answers 404 and the app and the dashboard do not work in production today. Production still serves the previous operator path while it is retired (see `docs/tecnico/deuda-arquitectura.md#en-retiro`); it is not an alternative and the docs do not describe it as one. Turning v1 on requires Atlas roles, a phone migration, secrets and Meta's approval of the access-code template.
 
-Main emphasis (user research «Ganadores — onboarding y auth», 8 dic 2026, `~/Downloads/Ganadores — onboarding y auth (1).html`): «Tu número es tu cuenta — vinculado con un OTP, en un toque.» Entry is a quick-action link → phone number → OTP → «✓ Cuenta vinculada», and from that same chat the professional delegates («cóbrales»), approves and receives «¡Ya cayó!». Each window can ask to re-authenticate via the same quick action. No email, no Google, no password, and nothing to install to work from WhatsApp. The app signs in the same way: phone → 6-digit code sent by WhatsApp → session. Show the sequence once instead of claiming difference; do not name or attack other hackathon projects on the landing.
+Product source of truth for the story (user, 2026-12-08): `~/Downloads/hackaton-mexico-codi-plan-tecnico.md` («En Corto»). A small server between Kapso and pey; the agent proposes, the professional decides; identity resolution (name → patient → 10-digit phone) is the heart of the agent; per-patient memory (who paid, who missed, who sent a fake capture) is the differentiator; the agenda counts «X de Y» and only moves on verified payments; reminders only to those still missing. Where the plan and the newer repo decision differ (plan: webhook + CEP; repo: signed webhook + `GET /transaction/{id}` PAID, CEP as supporting evidence), technical claims follow the repo: backend `docs/api/DECISIONS.md` and `docs/api/openapi.yaml`.
+
+Main emphasis (user research «Ganadores — onboarding y auth», 8 dic 2026, `~/Downloads/Ganadores — onboarding y auth (1).html`): «Tu número es tu cuenta.» Entry is phone number → 6-digit code by WhatsApp → session in the app or the dashboard. No email and no password. Show the sequence once instead of claiming difference; do not name or attack other hackathon projects on the landing.
 
 Refinement lens (user research «Landing humana — referencias de diseño», 8 dic 2026, `~/Downloads/Landing humana — referencias de diseño.html`): the user keeps the current UI (color blocks incl. pink, giant words, shapes, glass, phones, wordmark) and uses the research only to refine it: chats that read as the product really working (names, amounts, times, waiting states), each headline a different sentence shape with a checkable number from the example, numbers over adjectives, proof placed where the doubt is born, decoration subordinate to content, closing repeats the hero CTA. No testimonial quotes (user rule), no invented location or live metrics.
 
 ## Operating Context
 
-- Operator flow in WhatsApp (works today): Entrar → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir, waiting for each result.
-- Operator flow in the app or the dashboard (API v1, behind `API_V1`): phone → code by WhatsApp → Hoy, Planes (approve or reject), Chat, Cobros, Pacientes; live updates over `/v1/events` and push for «¡Ya cayó!», plans waiting for approval and assistant replies.
-- WhatsApp goes through Kapso; CoDi payment pushes through pey; CEP from Banxico as supporting evidence for interbank payments.
+- Professional flow (app or dashboard, API v1): phone → code by WhatsApp → sign-up if new (practice data, CLABE with check digit, summary, confirm) → Hoy («Van X de Y»), Planes (approve all, some steps, or reject), Chat, Cobros, Pacientes, Avisos, Ajustes; live updates over `/v1/events` (SSE) and push for «¡Ya cayó!», plans waiting for approval, assistant replies and patient alerts.
+- Patient flow (WhatsApp only, through Kapso): templates when the 24-hour window is closed (book appointment, appointment reminder, payment reminder); inside the window, buttons to pay a deposit or the total, learn to activate CoDi, choose push or QR, confirm the CoDi phone, get the receipt, confirm attendance or ask to reschedule (up to 3 free slots; the professional approves the move in the app). The patient only picks options the professional set. `BAJA` stops all messages.
+- CoDi payments through pey; CEP from Banxico as supporting evidence.
 - «Confirmo» from the patient records a reply; it is not a payment and does not authorize a CoDi charge.
 
 ## Capabilities and Constraints
 
-- **Today:** WhatsApp access for pre-authorized operators and own accounts, template reminders and replies tested in one chat, synthetic E2E demo `pnpm e2e --all` (no real provider calls, no real messages, no payments).
-- **API v1 (behind `API_V1`):** mobile app and web dashboard as full channels, covered end to end by the `app-v1` E2E flow. Contract and decisions: backend `docs/api/openapi.yaml` and `docs/api/DECISIONS.md`.
-- **Next (proposed, not delivered):** recipient approval, real CoDi push with pey, payment reconciliation.
-- **Cut of 7 December 2026:** no real verified payments yet. Payment verified, appointment confirmed, and CoDi activated are three different metrics.
+- **Implemented:** the patient's WhatsApp flow and the synthetic E2E demo `pnpm e2e --all` (no real provider calls, no real messages, no payments).
+- **Implemented, switched off in production:** everything on API v1 (mobile app and web dashboard), covered end to end by the `app-v1` E2E flow and the clients' simulators. Contract and decisions: backend `docs/api/openapi.yaml` and `docs/api/DECISIONS.md`.
+- **Proposed (not verified with real money):** a real CoDi charge end to end. Push and QR creation, the signed webhook, reconciliation, «¡Ya cayó!», optional CEP and CLABE registration in pey are coded and tested only with simulators.
+- **Next (proposed, in PR, not merged):** the team's «alma» (soul). The assistant is described as three pieces: memory (what it remembers, implemented), connections (Google Calendar, bank account via pey, WhatsApp to patients; implemented) and soul (how the team works and speaks). Proposed contract `GET/PUT /v1/soul` with `{voice: cercana|formal|directa, treatment: tu|usted, introduction (≤160 chars), rules (≤600 chars), updatedAt}`, used by the planner to draft and propose. It never alters approval, payment verification, consent, the 24-hour window or the fixed WhatsApp templates. Do not present it as implemented.
+- No real verified payments yet. Payment verified, appointment confirmed, and CoDi activated are three different metrics.
 - Out of scope: full clinical agenda, CFDI, inventory, subscriptions, custody, charging on behalf of third parties.
 
 ## Brand Commitments
@@ -52,16 +55,17 @@ Refinement lens (user research «Landing humana — referencias de diseño», 8 
 
 ## Evidence on Hand
 
-- Docs: `README.md`, `docs/guia/*` (para personas), backend `docs/api/DECISIONS.md` (API v1), `docs/tecnico/dudas-hackaton.md`, `docs/tecnico/acceso-empresa.md`, `docs/tecnico/prueba-plantillas.md`, `docs/tecnico/architecture.md`, `docs/tecnico/integrations/*`.
-- Real bot texts in `apps/` and `packages/` (access invitation, template acceptance, last reply, session closed).
-- Absent and must not be fabricated: real verified payments, customers, testimonials, metrics, pricing, prizes or hackathon dates beyond the docs, a public demo URL or video.
+- Docs: `README.md`, `docs/guia/*` (para personas), backend `docs/api/DECISIONS.md` and `docs/api/openapi.yaml` (API v1), `docs/tecnico/dudas-hackaton.md`, `docs/tecnico/prueba-plantillas.md`, `docs/tecnico/architecture.md`, `docs/tecnico/integrations/*`.
+- Client code: mobile and dashboard `src/lib/agents.ts` (the «tu equipo» table), their demo/simulator modes, and real bot texts in the backend `apps/` and `packages/`.
+- Absent and must not be fabricated: real verified payments, customers, testimonials, metrics, pricing, prizes or hackathon dates beyond the docs, a public demo URL or video, and any claim that the app or the dashboard work in production today.
 
 ## Product Principles
 
 1. The landing presents the complete product (user decision 2026-12-08: no Hoy/Próximo labels). Still never fabricate customers, testimonials, metrics or pricing.
-2. WhatsApp is the main product surface. The app and the dashboard are full channels on the same API v1 and the same rules: nothing moves money or messages a patient without the professional's explicit approval, in any channel.
-3. Proof over promises: verification rules are the story, not a footnote.
-4. Personas and amounts in examples are fictional and labelled as such.
+2. One way of working: the professional uses the app and the dashboard; WhatsApp is the patient's channel. Nothing moves money or messages a patient without the professional's explicit approval.
+3. Propose → approve → worker executes → server verifies. Proof over promises: verification rules are the story, not a footnote.
+4. «Tu equipo» is a presentation of one assistant with tools; never sell it as a real multi-agent system.
+5. Personas and amounts in examples are fictional and labelled as such.
 
 ## Accessibility & Inclusion
 
