@@ -1,14 +1,24 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runAppV1 } from "../../testing/e2e/app-v1.mjs";
-import { runBusinessAccess } from "../../testing/e2e/business-access.mjs";
-import { runKapsoReplies } from "../../testing/e2e/kapso-replies.mjs";
-import { runPreviewTemplates } from "../../testing/e2e/preview-templates.mjs";
-import { runPayments } from "../../testing/e2e/support/payments.mjs";
+import { runOperatorPointer } from "../../testing/e2e/operator-pointer.mjs";
+import { runPatientFlow } from "../../testing/e2e/patient-flow.mjs";
+import { runPayments } from "../../testing/e2e/payments.mjs";
+import { runSignup } from "../../testing/e2e/signup.mjs";
 import { flows, getPlan } from "./impact.mjs";
+
+// Operadoras fijas del stack `app` (México, 52 + 10 dígitos): una por
+// recorrido, para que cada uno entre con su propio código sin chocar con el
+// tope de 1 código por minuto por teléfono.
+const OPERATORS = [
+  "525512340199", // app-v1
+  "525512340198", // payments
+  "525512340197", // patient-flow
+  "525512340196", // operator-pointer
+];
 
 const cwd = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
@@ -35,19 +45,20 @@ if (!args.includes("--plan") && plan.selected.length) {
 }
 
 async function run() {
-  const services = [
-    ...new Set(
-      plan.selected.flatMap((id) => {
-        if (!flows[id]) throw new Error(`Flujo desconocido: ${id}`);
-        return flows[id].services;
-      }),
-    ),
-  ];
-  const replies = plan.selected.includes("kapso-replies");
-  // La API v1 entra como la operadora fija y usa su chat de WhatsApp.
-  const appV1 = plan.selected.includes("app-v1");
-  const business = plan.selected.includes("business-access") || appV1;
-  const webhook = replies || business;
+  for (const id of plan.selected)
+    if (!flows[id]) throw new Error(`Flujo desconocido: ${id}`);
+  // Un stack por perfil, en orden: primero el laboratorio sin empresa, luego
+  // la empresa con API v1. Las imágenes se construyen una vez.
+  for (const stack of ["lab", "app"]) {
+    const ids = plan.selected.filter((id) => flows[id].stack === stack);
+    if (ids.length) await runStack(stack, ids);
+  }
+}
+
+async function runStack(stack, ids) {
+  const services = [...new Set(ids.flatMap((id) => flows[id].services))];
+  const app = stack === "app";
+  const webhook = app || ids.includes("kapso-replies");
   const project = `yacayo-e2e-${randomBytes(10).toString("hex")}`;
   // Never inherit application credentials, Compose variables, or Node preload flags.
   const env = Object.fromEntries(
@@ -67,16 +78,16 @@ async function run() {
       .map((key) => [key, process.env[key]]),
   );
   const safe = {
-    PAYMENTS_ENABLED: business ? "1" : "0",
-    PEY_API_KEY_ID: business ? "01AAAAAAAAAAAAAAAAAAAAAAAA" : "",
-    PEY_BANK_ACCOUNT_ID: business ? "01BBBBBBBBBBBBBBBBBBBBBBBB" : "",
-    PEY_WEBHOOK_SECRET: business
+    PAYMENTS_ENABLED: app ? "1" : "0",
+    PEY_API_KEY_ID: app ? "01AAAAAAAAAAAAAAAAAAAAAAAA" : "",
+    PEY_BANK_ACCOUNT_ID: app ? "01BBBBBBBBBBBBBBBBBBBBBBBB" : "",
+    PEY_WEBHOOK_SECRET: app
       ? `whsec_${randomBytes(32).toString("base64")}`
       : "",
     PEY_API_KEY: "",
     MONGO_URI: "mongodb://mongo:27017/yacayo?replicaSet=rs0",
     TEMPLATE_TEST_MODE: "preview",
-    AUTH_EXCHANGE_PER_PEER: business ? "1" : "10",
+    AUTH_EXCHANGE_PER_PEER: "10",
     AUTH_EXCHANGE_PER_BUSINESS: "60",
     TEMPLATE_POLL_MS: "100",
     TEMPLATE_TEST_TOKEN: webhook ? randomBytes(32).toString("hex") : "",
@@ -84,17 +95,25 @@ async function run() {
     KAPSO_API_KEY: "",
     KAPSO_PHONE_NUMBER_ID: webhook ? "123456789012345" : "",
     KAPSO_TEST_TO: webhook ? "12025550100" : "",
-    BUSINESS_ID: business ? "e2e-business" : "",
-    // Número de México: /v1 identifica a la operadora por sus 10 dígitos.
-    BUSINESS_OPERATOR_PHONES: business ? "525512340199" : "",
-    BUSINESS_PUBLIC_ORIGIN: business ? "http://localhost:3000" : "",
+    BUSINESS_ID: app ? "e2e-business" : "",
+    // Números de México: /v1 identifica a la operadora por sus 10 dígitos.
+    BUSINESS_OPERATOR_PHONES: app ? OPERATORS.join(",") : "",
+    BUSINESS_PUBLIC_ORIGIN: app ? "http://localhost:3000" : "",
+    // Alta de cuentas propias por /v1/signup (ADR 0017).
+    BUSINESS_SIGNUP: app ? "on" : "off",
+    // Flujo de cita: aprobar ofrece la cita y el paciente elige cómo pagar.
+    PATIENT_FLOW: app ? "on" : "off",
+    // WhatsApp solo del paciente (D16). El backend con el #27 ya no lee esta
+    // variable (es su único comportamiento); el anterior la necesita en
+    // `pointer` para comportarse igual. Ver docs/tecnico/e2e.md.
+    OPERATOR_WHATSAPP: app ? "pointer" : "",
     KAPSO_TEMPLATE_LANGUAGE: "es_MX",
     KAPSO_TEMPLATE_RECORDATORIO: "",
     KAPSO_TEMPLATE_CONFIRMACION: "",
     // API v1 con secretos efímeros; sin plantilla OTP ni Expo (preview).
-    API_V1: appV1 ? "on" : "off",
-    APP_OTP_SECRET: appV1 ? randomBytes(32).toString("hex") : "",
-    APP_RATE_SECRET: appV1 ? randomBytes(32).toString("hex") : "",
+    API_V1: app ? "on" : "off",
+    APP_OTP_SECRET: app ? randomBytes(32).toString("hex") : "",
+    APP_RATE_SECRET: app ? randomBytes(32).toString("hex") : "",
     APP_EVENTS_POLL_MS: "200",
     APP_PUSH_POLL_MS: "200",
     KAPSO_TEMPLATE_OTP: "",
@@ -181,7 +200,6 @@ async function run() {
     );
   };
   let started = false;
-  let session;
   try {
     console.log(`Proyecto: ${project}; servicios: ${services.join(", ")}`);
     const start = performance.now();
@@ -202,64 +220,51 @@ async function run() {
     const port = address.match(/^127\.0\.0\.1:(\d+)$/)?.[1];
     if (!port) throw new Error(`Puerto API inesperado: ${address}`);
     env.TEMPLATE_TEST_BASE_URL = `http://127.0.0.1:${port}`;
-    for (const id of plan.selected) {
+    const mongo = (script) =>
+      docker(
+        [
+          "exec",
+          "-T",
+          "mongo",
+          "mongosh",
+          "--quiet",
+          "mongodb://127.0.0.1:27017/yacayo?directConnection=true",
+          "--eval",
+          script,
+        ],
+        { capture: true },
+      );
+    const worker = (script) =>
+      docker(
+        ["exec", "-T", "worker", "node", "--input-type=module", "-e", script],
+        { capture: true },
+      );
+    const workerLogs = () =>
+      docker(["logs", "--no-color", "worker"], { capture: true });
+    const ipOf = async (service) =>
+      command(
+        "docker",
+        [
+          "inspect",
+          "-f",
+          "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+          await docker(["ps", "-q", service], { capture: true }),
+        ],
+        { capture: true },
+      );
+    for (const id of ids) {
       const start = performance.now();
       console.log(`Ejecutando ${id}`);
       try {
-        if (id === "business-access") {
-          session = await runBusinessAccess(env, readPrivate);
-          await runPayments(env, session.chat);
-          await docker([
-            "exec",
-            "-T",
-            "worker",
-            "node",
-            "--input-type=module",
-            "-e",
-            readFileSync(
-              join(cwd, "testing/e2e/support/payment-store.mjs"),
-              "utf8",
-            ),
-          ]);
-        } else if (id === "app-v1") {
-          session ??= await runBusinessAccess(env, readPrivate);
-          await runAppV1(env, {
-            chat: session.chat,
-            mongo: (script) =>
-              docker(
-                [
-                  "exec",
-                  "-T",
-                  "mongo",
-                  "mongosh",
-                  "--quiet",
-                  "mongodb://127.0.0.1:27017/yacayo?directConnection=true",
-                  "--eval",
-                  script,
-                ],
-                { capture: true },
-              ),
-            ipOf: async (service) =>
-              command(
-                "docker",
-                [
-                  "inspect",
-                  "-f",
-                  "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
-                  await docker(["ps", "-q", service], { capture: true }),
-                ],
-                { capture: true },
-              ),
-            workerLogs: () =>
-              docker(["logs", "--no-color", "worker"], { capture: true }),
-          });
-        } else if (session && id === "templates") {
-          await runPreviewTemplates(session.chat);
-        } else if (session && id === "kapso-replies") {
-          await runKapsoReplies(session.chat);
-        } else {
-          await command(process.execPath, [resolve(cwd, flows[id].script)]);
-        }
+        if (id === "app-v1")
+          await runAppV1(env, { mongo, worker, ipOf, workerLogs });
+        else if (id === "signup") await runSignup(env);
+        else if (id === "payments")
+          await runPayments(env, { mongo, worker, workerLogs });
+        else if (id === "patient-flow") await runPatientFlow(env, { mongo });
+        else if (id === "operator-pointer")
+          await runOperatorPointer(env, readPrivate);
+        else await command(process.execPath, [resolve(cwd, flows[id].script)]);
       } catch (error) {
         throw new Error(`Flujo ${id}: ${error.message}`);
       } finally {
@@ -269,23 +274,19 @@ async function run() {
   } finally {
     cleaning = true;
     try {
-      try {
-        if (session) await session.logout();
-      } finally {
-        if (started) {
-          await docker(
-            [
-              "down",
-              "--volumes",
-              "--remove-orphans",
-              "--rmi",
-              "local",
-              "--timeout",
-              "10",
-            ],
-            { cleanup: true },
-          );
-        }
+      if (started) {
+        await docker(
+          [
+            "down",
+            "--volumes",
+            "--remove-orphans",
+            "--rmi",
+            "local",
+            "--timeout",
+            "10",
+          ],
+          { cleanup: true },
+        );
       }
     } finally {
       process.off("SIGINT", onInt);

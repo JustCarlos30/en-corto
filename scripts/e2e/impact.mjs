@@ -1,22 +1,49 @@
 import { execFileSync } from "node:child_process";
 
+// Cada recorrido corre en uno de dos stacks (`stack`):
+// - `lab`: laboratorio HTTP de preview sin empresa (plantillas y respuestas).
+// - `app`: la empresa con API v1, cobros y flujo de cita; la profesional
+//   trabaja solo por /v1 y WhatsApp es del paciente (D16).
 export const flows = {
-  "business-access": {
-    script: "testing/e2e/business-access.mjs",
-    services: ["api", "worker"],
-  },
   templates: {
     script: "testing/e2e/preview-templates.mjs",
     services: ["api", "worker"],
+    stack: "lab",
   },
   "kapso-replies": {
     script: "testing/e2e/kapso-replies.mjs",
     services: ["api"],
+    stack: "lab",
   },
-  // API v1 (app y dashboard): entra como la operadora fija y usa su chat.
+  // API v1 (app y dashboard): código, tokens, SSE, planes, cancelación, push, chat.
   "app-v1": {
     script: "testing/e2e/app-v1.mjs",
     services: ["api", "worker"],
+    stack: "app",
+  },
+  // Alta de una profesional nueva por /v1/signup.
+  signup: {
+    script: "testing/e2e/signup.mjs",
+    services: ["api", "worker"],
+    stack: "app",
+  },
+  // Cobro de punta a punta por /v1: pey firmado, conciliación, ¡Ya cayó!, BAJA.
+  payments: {
+    script: "testing/e2e/payments.mjs",
+    services: ["api", "worker"],
+    stack: "app",
+  },
+  // Flujo de cita del paciente, Mover y Mensaje (ventana de 24 h).
+  "patient-flow": {
+    script: "testing/e2e/patient-flow.mjs",
+    services: ["api", "worker"],
+    stack: "app",
+  },
+  // La operadora que escribe al bot recibe una vez «la app está en…».
+  "operator-pointer": {
+    script: "testing/e2e/operator-pointer.mjs",
+    services: ["api", "worker"],
+    stack: "app",
   },
 };
 
@@ -142,13 +169,19 @@ function classify(path) {
       reason: "submodule backend: api y worker, incluida la API v1",
     };
   }
+  // Un recorrido cambiado selecciona solo ese recorrido.
+  const own = flowIds.find((id) => flows[id].script === path);
+  if (own) return { ids: [own], reason: `recorrido ${own}` };
   if (
-    /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat|operator-(?:decoder|directory)|process-next-operator-command)(?:[^/]*$|\/)/.test(
+    /(^|\/)(?:business-(?:access|exchange-limit)|operator-chat|operator-(?:decoder|directory|pointer)|process-next-operator-command)(?:[^/]*$|\/)/.test(
       path,
     ) &&
     !path.startsWith("testing/e2e/support/")
   ) {
-    return { ids: ["business-access"], reason: "acceso de empresa" };
+    return {
+      ids: ["app-v1", "operator-pointer"],
+      reason: "acceso de la operadora: sesión y WhatsApp («la app está en…»)",
+    };
   }
   // Build/runtime configuration takes precedence even inside a flow directory.
   if (
@@ -173,7 +206,7 @@ function classify(path) {
     return {
       ids: flowIds,
       reason:
-        "worker compartido de acceso, plantillas y consulta de respuestas por chat",
+        "worker compartido de API v1, cobros, flujo de cita y laboratorio",
     };
   }
   if (/^packages\/adapters\/kapso\/src\/receiver[^/]*$/.test(path)) {
@@ -182,9 +215,6 @@ function classify(path) {
       reason: "decodificación compartida de webhooks Kapso",
     };
   }
-  if (path === "testing/e2e/kapso-replies.mjs") {
-    return { ids: ["kapso-replies"], reason: "recorrido de respuestas Kapso" };
-  }
   if (
     /^packages\/(?:application\/src\/(?:test-replies|use-cases\/record-test-reply|ports\/test-reply-store)|adapters\/mongo\/src\/test-replies)[^/]*$/.test(
       path,
@@ -192,15 +222,25 @@ function classify(path) {
     path === "apps/api/src/webhooks.test.ts"
   ) {
     return {
-      ids: ["business-access", "kapso-replies"],
-      reason: "recepción y persistencia compartidas de respuestas Kapso",
+      ids: ["kapso-replies"],
+      reason: "recepción y persistencia de respuestas Kapso del laboratorio",
     };
   }
-  if (path === "testing/e2e/app-v1.mjs") {
-    return { ids: ["app-v1"], reason: "recorrido de la API v1" };
+  if (
+    /^packages\/(?:application\/src\/use-cases\/(?:patient-(?:flow|message)|operator-move)|adapters\/(?:kapso\/src\/patient-(?:decoder|sender)|mongo\/src\/(?:patient-inbox|payments\/flow)))[^/]*$/.test(
+      path,
+    )
+  ) {
+    return {
+      ids: ["payments", "patient-flow"],
+      reason: "flujo de cita del paciente, Mover y Mensaje",
+    };
   }
-  if (path === "testing/e2e/preview-templates.mjs") {
-    return { ids: ["templates"], reason: "recorrido de plantillas" };
+  if (/^packages\/adapters\/pey\//.test(path)) {
+    return {
+      ids: ["payments", "patient-flow"],
+      reason: "adaptador de pey (cobro push/QR y webhook)",
+    };
   }
   return {
     ids: flowIds,

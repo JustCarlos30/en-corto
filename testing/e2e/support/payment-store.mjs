@@ -73,9 +73,9 @@ try {
     "verified",
     "late create result cannot downgrade settled payment",
   );
-  // «¡Ya cayó!» ya no se descarta sin sesión (backend D7): el aviso se
-  // reclama y, sin «Entrar» vigente ni plantilla, queda `pending`. Lo que no
-  // cambia: sin sesión activa, un aviso pendiente no se entrega como texto.
+  // «¡Ya cayó!» no se descarta (backend D7): el aviso se reclama y, sin
+  // outbox ni plantilla, queda `pending`. Un aviso pendiente nunca se
+  // entrega como texto libre a la operadora.
   const notice = await store.notification(now);
   assert.equal(notice?.id, charge.id, "verified charge queues its notice");
   await store.finishNotification(notice.id, "pending");

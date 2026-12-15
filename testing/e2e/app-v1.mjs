@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
+import { createV1, TOKEN } from "./support/v1.mjs";
 
 // API v1 (app móvil y dashboard) contra el stack aislado en preview: código
 // por WhatsApp (testCode), tokens que rotan, /me, SSE, plan → aprobación →
@@ -10,149 +11,23 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const PHONE = "5512340199";
 const PATIENT = { alias: "Ana App", phone: "5511112222" };
-const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SENT = ["offered", "sending", "pending"];
 
 /**
  * @param {Record<string, string>} env  Entorno del runner aislado.
  * @param {{
- *   chat: ReturnType<typeof import("./support/operator-chat.mjs").createOperatorChat>,
  *   mongo: (script: string) => Promise<string>,
+ *   worker: (script: string) => Promise<string>,
  *   ipOf: (service: string) => Promise<string>,
  *   workerLogs: () => Promise<string>,
  * }} stack
  */
 export async function runAppV1(env, stack) {
-  assert.equal(env.API_V1, "on");
-  assert.equal(env.TEMPLATE_TEST_MODE, "preview");
-  assert.ok(!env.KAPSO_API_KEY && !env.PEY_API_KEY, "Sin proveedores reales");
-  assert.equal(env.BUSINESS_OPERATOR_PHONES, `52${PHONE}`);
-  const base = env.TEMPLATE_TEST_BASE_URL;
-
-  async function call(label, path, status, { token, body, method } = {}) {
-    let response;
-    try {
-      response = await fetch(new URL(`/v1${path}`, base), {
-        method: method ?? (body === undefined ? "GET" : "POST"),
-        redirect: "error",
-        signal: AbortSignal.timeout(10000),
-        headers: {
-          accept: "application/json",
-          ...(body === undefined ? {} : { "content-type": "application/json" }),
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-        },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      });
-    } catch {
-      throw new Error(`v1 ${label}: no se pudo completar la petición`);
-    }
-    const allowed = Array.isArray(status) ? status : [status];
-    assert.ok(
-      allowed.includes(response.status),
-      `v1 ${label}: estado HTTP inesperado ${response.status}`,
-    );
-    const text = await response.text();
-    let json = null;
-    if (text) {
-      try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error(`v1 ${label}: respuesta no es JSON`);
-      }
-    }
-    if (response.status >= 400)
-      assert.ok(
-        typeof json?.error?.code === "string" &&
-          typeof json.error.message === "string",
-        `v1 ${label}: error con forma de contrato`,
-      );
-    return { status: response.status, json };
-  }
-
-  async function until(label, check, ms = 15000) {
-    const deadline = Date.now() + ms;
-    while (Date.now() < deadline) {
-      const value = await check();
-      if (value) return value;
-      await sleep(150);
-    }
-    throw new Error(`v1: ${label} no ocurrió en ${ms / 1000} s`);
-  }
-
-  // Cliente SSE con el bearer en la cabecera (como la app y el dashboard).
-  async function openEvents(token) {
-    const controller = new AbortController();
-    const seen = [];
-    let response;
-    try {
-      response = await fetch(new URL("/v1/events", base), {
-        headers: {
-          accept: "text/event-stream",
-          authorization: `Bearer ${token}`,
-        },
-        signal: controller.signal,
-      });
-    } catch {
-      throw new Error("v1 events: no se pudo conectar");
-    }
-    assert.equal(response.status, 200, "v1 events: conexión SSE");
-    assert.match(
-      response.headers.get("content-type") ?? "",
-      /^text\/event-stream/,
-      "v1 events: content-type SSE",
-    );
-    let failure;
-    const reading = (async () => {
-      const decoder = new TextDecoder();
-      let buffer = "";
-      for await (const chunk of response.body) {
-        buffer += decoder.decode(chunk, { stream: true });
-        let end = buffer.indexOf("\n\n");
-        while (end >= 0) {
-          const block = buffer.slice(0, end);
-          buffer = buffer.slice(end + 2);
-          end = buffer.indexOf("\n\n");
-          const fields = {};
-          for (const line of block.split("\n")) {
-            if (!line || line.startsWith(":")) continue;
-            const at = line.indexOf(":");
-            const key = at < 0 ? line : line.slice(0, at);
-            fields[key] =
-              (fields[key] ? `${fields[key]}\n` : "") +
-              (at < 0 ? "" : line.slice(at + 1).replace(/^ /, ""));
-          }
-          if (!fields.event) continue;
-          try {
-            // `data:` es el AppEvent completo; su `id` y `type` repiten el marco.
-            const event = JSON.parse(fields.data ?? "null");
-            if (event?.id !== fields.id || event.type !== fields.event)
-              failure = new Error("v1 events: marco y AppEvent no coinciden");
-            else seen.push(event);
-          } catch {
-            failure = new Error("v1 events: data no es JSON");
-          }
-        }
-      }
-    })().catch((error) => {
-      if (!controller.signal.aborted) failure = error;
-    });
-    return {
-      async wait(label, predicate, ms = 15000) {
-        return until(
-          `evento ${label}`,
-          () => {
-            if (failure) throw failure;
-            return seen.find(predicate);
-          },
-          ms,
-        );
-      },
-      async close() {
-        controller.abort();
-        await reading;
-      },
-    };
-  }
+  assert.ok(
+    env.BUSINESS_OPERATOR_PHONES.split(",").includes(`52${PHONE}`),
+    "La operadora fija de app-v1 está en el registro",
+  );
+  const { call, until, openEvents } = createV1(env);
 
   // Solo el worker escribe `payment_charges` (D11). El perfilador de Mongo
   // registra quién (IP del contenedor) escribió esa colección.
@@ -406,11 +281,13 @@ export async function runAppV1(env, stack) {
       token,
       body: {},
     });
-    const proposal = await stack.chat.send(
-      `Cobrar ${PATIENT.alias} | 300 | ${day}T12:00-06:00 | Consulta`,
-    );
-    const draftId = /([a-f0-9]{16}):/.exec(proposal)?.[1];
-    assert.ok(draftId, "WhatsApp prepara un borrador");
+    // Por /v1 un `chargeNew` aprobado nunca deja borrador: lo crea y lo manda
+    // el worker en el mismo paso. Los borradores solo salen del asistente
+    // (LLM, apagado en E2E), así que el borrador se siembra con el store del
+    // worker, dentro del contenedor del worker (sigue siendo la única IP que
+    // escribe cobros para el perfilador).
+    const draftId = randomBytes(8).toString("hex");
+    await stack.worker(seedDraft(env.BUSINESS_ID, me.operatorId, draftId, day));
     assert.equal(
       (await call("charge", `/charges/${draftId}`, 200, { token })).json.status,
       "draft",
@@ -523,4 +400,33 @@ export async function runAppV1(env, stack) {
     await events?.close();
     await profile.stop().catch(() => {});
   }
+}
+
+/** Script del worker que guarda un borrador de cobro de PATIENT (fixture). */
+function seedDraft(businessId, operatorId, id, day) {
+  assert.match(businessId, /^[a-z0-9][a-z0-9_-]{0,63}$/);
+  assert.match(operatorId, /^[a-f0-9]{64}$/);
+  assert.match(id, /^[a-f0-9]{16}$/);
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
+  const now = new Date();
+  const charge = {
+    id,
+    operatorId,
+    patient: { ...PATIENT, consent: true, reminders: true },
+    amountMinor: 30000,
+    concept: "Consulta",
+    appointmentAt: `${day}T12:00:00-06:00`,
+    createdAt: now.toISOString(),
+    draftExpiresAt: new Date(now.getTime() + 600000).toISOString(),
+    status: "draft",
+    attendance: "scheduled",
+  };
+  return `import { connectTemplateStore } from "@encorto/adapter-mongo";
+const mongo = await connectTemplateStore(process.env.MONGO_URI, {
+  businessId: ${JSON.stringify(businessId)}, mode: "preview" });
+try {
+  await (await mongo.openPaymentStore()).draft(${JSON.stringify(charge)});
+} finally {
+  await mongo.close();
+}`;
 }

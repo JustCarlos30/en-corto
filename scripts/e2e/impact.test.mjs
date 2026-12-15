@@ -13,7 +13,15 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { flows, getPlan } from "./impact.mjs";
 
-const all = ["business-access", "templates", "kapso-replies", "app-v1"];
+const all = [
+  "templates",
+  "kapso-replies",
+  "app-v1",
+  "signup",
+  "payments",
+  "patient-flow",
+  "operator-pointer",
+];
 const paths = (...values) => getPlan(["--paths", ...values]);
 
 test("ningún recorrido ejecutable queda fuera del selector ni de --all", () => {
@@ -31,7 +39,7 @@ test("ningún recorrido ejecutable queda fuera del selector ni de --all", () => 
   }
 });
 
-test("acceso de empresa específico, incluido config extra y nuevos archivos", () => {
+test("acceso de la operadora: sesión y WhatsApp, incluido config extra y nuevos archivos", () => {
   for (const path of [
     "apps/api/src/business-access.ts",
     "apps/api/src/business-access.test.ts",
@@ -43,8 +51,6 @@ test("acceso de empresa específico, incluido config extra y nuevos archivos", (
     "packages/adapters/kapso/src/business-access.test.ts",
     "packages/config/src/business-access-extra.ts",
     "packages/config/src/business-access.config.ts",
-    "testing/e2e/business-access.mjs",
-    "testing/e2e/business-access-new.mjs",
     "packages/application/src/operator-chat.ts",
     "apps/api/src/operator-chat.test.ts",
     "apps/worker/src/operator-chat.ts",
@@ -55,26 +61,36 @@ test("acceso de empresa específico, incluido config extra y nuevos archivos", (
     "packages/adapters/kapso/src/operator-decoder.ts",
     "packages/application/src/use-cases/process-next-operator-command.ts",
   ])
-    assert.deepEqual(paths(path).selected, ["business-access"], path);
-  assert.deepEqual(flows["business-access"].services, ["api", "worker"]);
-  assert.equal(getPlan(["--all"]).selected[0], "business-access");
-});
-
-test("dependencias compartidas incluyen acceso sin ampliar a flujos ajenos", () => {
-  for (const path of [
-    "packages/application/src/test-replies.ts",
-    "packages/application/src/test-replies.test.ts",
-    "packages/adapters/mongo/src/test-replies.ts",
-    "packages/adapters/mongo/src/test-replies.test.ts",
-    "apps/api/src/webhooks.test.ts",
-    "packages/application/src/use-cases/record-test-reply.ts",
-    "packages/application/src/ports/test-reply-store.ts",
-  ])
     assert.deepEqual(
       paths(path).selected,
-      ["business-access", "kapso-replies"],
+      ["app-v1", "operator-pointer"],
       path,
     );
+  assert.deepEqual(paths("testing/e2e/operator-pointer.mjs").selected, [
+    "operator-pointer",
+  ]);
+  for (const [id, flow] of Object.entries(flows)) {
+    assert.ok(["lab", "app"].includes(flow.stack), id);
+    assert.ok(flow.services.includes("api"), id);
+  }
+  assert.deepEqual(
+    getPlan(["--all"]).selected.slice(0, 2),
+    ["templates", "kapso-replies"],
+    "--all corre primero el laboratorio",
+  );
+});
+
+test("flujo de cita y pey seleccionan pagos y flujo del paciente", () => {
+  for (const path of [
+    "packages/application/src/use-cases/patient-flow.ts",
+    "packages/application/src/use-cases/patient-message.ts",
+    "packages/application/src/use-cases/operator-move.ts",
+    "packages/adapters/kapso/src/patient-decoder.ts",
+    "packages/adapters/mongo/src/patient-inbox.ts",
+    "packages/adapters/mongo/src/payments/flow.ts",
+    "packages/adapters/pey/src/preview.ts",
+  ])
+    assert.deepEqual(paths(path).selected, ["payments", "patient-flow"], path);
 });
 
 test("los submodules que no son backend no levantan servicios", () => {
@@ -91,7 +107,7 @@ test("infra, puntos compartidos y código nuevo desconocido cubren todos", () =>
     "apps/worker/src/new-behavior.ts",
     "packages/adapters/kapso/src/receiver.ts",
     "packages/adapters/kapso/src/receiver.test.ts",
-    "testing/e2e/support/operator-chat.mjs",
+    "testing/e2e/support/v1.mjs",
     "testing/e2e/support/new-helper.mjs",
     "apps/api/src/main.ts",
     "packages/application/src/index.ts",
@@ -231,10 +247,7 @@ test("Git: vacío, staged + unstaged + untracked, borrados y ambas caras de reno
   write("packages/application/src/test-replies.ts", "staged\n");
   git("add", ".");
   write("packages/application/src/test-replies.ts");
-  assert.deepEqual(getPlan([], root).selected, [
-    "business-access",
-    "kapso-replies",
-  ]);
+  assert.deepEqual(getPlan([], root).selected, ["kapso-replies"]);
   const destination = "packages/adapters/kapso/src/receiver-renamed.ts";
   mkdirSync(dirname(join(root, destination)), { recursive: true });
   renameSync(join(root, "apps/worker/src/old.ts"), join(root, destination));
@@ -273,7 +286,7 @@ test("Git: --base usa merge-base, checkout HEAD exacto y cambios locales", (t) =
   git("checkout", "--detach", "HEAD");
   assert.deepEqual(getPlan([], root).selected, []);
   const plan = getPlan(["--base", "main"], root);
-  assert.deepEqual(plan.selected, ["business-access", "kapso-replies"]);
+  assert.deepEqual(plan.selected, ["kapso-replies"]);
   assert.equal(plan.reasons.length, 1);
   write("apps/worker/src/untracked.ts");
   assert.deepEqual(getPlan(["--base", "main"], root).selected, all);
