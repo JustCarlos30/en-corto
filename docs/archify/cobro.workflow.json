@@ -1,0 +1,252 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Cobro CoDi · implementado, sin pago real verificado",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": "docs/archify/cobro.html",
+    "parentHref": "index.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "flujo",
+      "label": "Del plan aprobado al pago verificado"
+    }
+  ],
+  "mainPath": [
+    "aprobado",
+    "elige",
+    "crea",
+    "banco",
+    "webhook",
+    "get",
+    "verificado",
+    "real"
+  ],
+  "nodes": [
+    {
+      "id": "aprobado",
+      "lane": "flujo",
+      "col": 0,
+      "type": "security",
+      "label": "Cobro aprobado",
+      "sublabel": "Paso chargeNew o charge",
+      "explanation": "Implementado. El cobro nace de un plan aprobado en la app o la web; el api solo escribió assistant_plans.",
+      "yOffset": -525
+    },
+    {
+      "id": "elige",
+      "lane": "flujo",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Anticipo o total · push o QR",
+      "sublabel": "WhatsApp, ventana de 24 h",
+      "href": "plantillas.html",
+      "explanation": "Implementado (PATIENT_FLOW=on). Con el flujo apagado, aprobar manda el push CoDi directo.",
+      "yOffset": -375
+    },
+    {
+      "id": "crea",
+      "lane": "flujo",
+      "col": 0,
+      "type": "backend",
+      "label": "POST a pey",
+      "sublabel": "Un solo intento por cobro",
+      "explanation": "Implementado. El worker crea el push (API_CODI_PN) o el QR (API_CODI_QR) y guarda id, monto y tipo esperados. Con BANK_ROUTING=on cobra a la CLABE propia ya activa en pey.",
+      "yOffset": -225
+    },
+    {
+      "id": "incierto",
+      "lane": "flujo",
+      "col": 2,
+      "type": "external",
+      "label": "unknown / sending",
+      "sublabel": "Sin reintento automático",
+      "explanation": "Implementado. Timeout o respuesta incompleta: revisar con el proveedor antes de otra propuesta. Un evento firmado posterior que la consulta confirme puede recuperarlo sin reenviar.",
+      "yOffset": -225
+    },
+    {
+      "id": "banco",
+      "lane": "flujo",
+      "col": 0,
+      "type": "external",
+      "icon": "person",
+      "label": "Paga en su app bancaria",
+      "sublabel": "El cobro no llega a WhatsApp",
+      "explanation": "Una captura o un «ya pagué» no cuentan.",
+      "yOffset": -75
+    },
+    {
+      "id": "webhook",
+      "lane": "flujo",
+      "col": 0,
+      "type": "security",
+      "label": "POST /webhooks/pey",
+      "sublabel": "Standard Webhooks · 5 min",
+      "explanation": "Implementado. codi.pn.payment_received o codi.qr.payment_received con firma válida; cuenta receptora de la plataforma o la activa del dueño del cobro. El api solo encola el evento.",
+      "yOffset": 75
+    },
+    {
+      "id": "rechazo",
+      "lane": "flujo",
+      "col": 2,
+      "type": "external",
+      "label": "401 o ignorado",
+      "sublabel": "No suma nada",
+      "explanation": "Firma inválida, fuera de ventana o cuenta ajena: 401. Otros tipos firmados: 200 ignored.",
+      "yOffset": 75
+    },
+    {
+      "id": "get",
+      "lane": "flujo",
+      "col": 0,
+      "type": "security",
+      "label": "GET /transaction/{id}",
+      "sublabel": "PAID · id · monto · MXN · tipo",
+      "explanation": "Implementado. El worker concilia: sin PAID reintenta (hasta 20 veces, al menos un minuto entre intentos); si algo no coincide, a revisión.",
+      "yOffset": 225
+    },
+    {
+      "id": "revision",
+      "lane": "flujo",
+      "col": 2,
+      "type": "external",
+      "label": "Revisión",
+      "sublabel": "Monto distinto o QR repetido",
+      "explanation": "Una diferencia de monto no se adivina; un segundo pago al mismo QR no acredita nada.",
+      "yOffset": 225
+    },
+    {
+      "id": "verificado",
+      "lane": "flujo",
+      "col": 0,
+      "type": "frontend",
+      "label": "verified · «¡Ya cayó!»",
+      "sublabel": "SSE, push y plantilla opcional",
+      "explanation": "Implementado. Un solo aviso por cobro; el paciente recibe su comprobante.",
+      "yOffset": 375
+    },
+    {
+      "id": "cep",
+      "lane": "flujo",
+      "col": 2,
+      "type": "database",
+      "label": "CEP de Banxico",
+      "sublabel": "Evidencia adicional · sin ruta v1",
+      "explanation": "Evidencia adicional para pagos interbancarios; no sustituye la regla ni la bloquea. Hoy el XML solo se adjunta por el WhatsApp de la operadora (camino en retiro): falta una ruta v1.",
+      "yOffset": 375
+    },
+    {
+      "id": "real",
+      "lane": "flujo",
+      "col": 0,
+      "type": "cloud",
+      "label": "Primer pago real verificado",
+      "sublabel": "Pendiente",
+      "explanation": "Propuesto / sin verificar: aún no existe un pago real de punta a punta; además API_V1 está apagada en producción. SPEI ajeno a pey no tiene regla aprobada.",
+      "yOffset": 525
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "aprobado",
+      "to": "elige",
+      "label": "Plantilla aparta tu cita"
+    },
+    {
+      "id": "b",
+      "from": "elige",
+      "to": "crea",
+      "label": "Termina de elegir"
+    },
+    {
+      "id": "c",
+      "from": "crea",
+      "to": "incierto",
+      "label": "Resultado incierto",
+      "role": "error",
+      "variant": "dashed"
+    },
+    {
+      "id": "d",
+      "from": "crea",
+      "to": "banco",
+      "label": "pey acepta"
+    },
+    {
+      "id": "e",
+      "from": "banco",
+      "to": "webhook",
+      "label": "pey avisa",
+      "variant": "security"
+    },
+    {
+      "id": "f",
+      "from": "webhook",
+      "to": "rechazo",
+      "label": "Inválido",
+      "role": "error",
+      "variant": "dashed"
+    },
+    {
+      "id": "g",
+      "from": "webhook",
+      "to": "get",
+      "label": "Evento encolado",
+      "variant": "security"
+    },
+    {
+      "id": "h",
+      "from": "get",
+      "to": "revision",
+      "label": "No coincide",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "i",
+      "from": "get",
+      "to": "verificado",
+      "label": "Ambas pruebas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "j",
+      "from": "verificado",
+      "to": "cep",
+      "label": "Si hay CEP",
+      "role": "branch"
+    },
+    {
+      "id": "k",
+      "from": "verificado",
+      "to": "real",
+      "label": "Falta en producción",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Implementado y probado con simuladores",
+      "items": [
+        "Cobro desde un plan aprobado, flujo del paciente, push y QR con pey, webhook firmado, consulta activa, conciliación y «¡Ya cayó!». El CEP solo entra por el camino en retiro.",
+        "El api nunca escribe payment_charges; el worker crea y concilia."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Propuesto / sin verificar con dinero real",
+      "items": [
+        "No existe todavía un pago real verificado de punta a punta.",
+        "Producción corre con API_V1=off; la cuenta CoDi y las plantillas en vivo se validan aparte.",
+        "SPEI fuera de pey: sin regla aprobada; una captura o un XML aislado no acreditan."
+      ]
+    }
+  ]
+}

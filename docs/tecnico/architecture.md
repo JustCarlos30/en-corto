@@ -2,98 +2,97 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/05-arquitectura.md)
 
-**Superficies:** WhatsApp es el canal principal. Con `API_V1=on`, la app móvil y el dashboard (servido en `/app/` del origen de la API) son canales completos sobre la API v1 ([decisiones](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md)): alta, entrar con código por WhatsApp, chat, planes, cobros, pagos, pacientes, memoria, conexiones y push. Las reglas no cambian por canal: nada mueve dinero ni le escribe a un paciente sin aprobación explícita, el api nunca escribe `payment_charges` y «¡Ya cayó!» solo sale con confirmación del banco. El alta por chat sigue. El portal web sirve para vincular Google (`/vincular`), conexiones (`/conectar`) y pacientes y agenda (`/panel`, con **Entrar con Google**, [ADR 0020](asistente/0020-login-google.md)). Ya no hay enlace mágico `/acceso`. Las rutas internas de diagnóstico (`/empresa/uso`, `/templates`, `/template-tests`, `/test-chat/replies/latest`) siguen devolviendo 404 en empresa, incluso con cookie.
+La profesional (en los ejemplos, Mariana, nutrióloga ficticia) trabaja en la app móvil y en el dashboard web. Los dos son clientes de la API v1 y no tienen reglas de negocio. WhatsApp es solo del paciente. El backend es un monorepo TypeScript con pnpm y Turbo: un proceso **api** que recibe peticiones y webhooks, un proceso **worker** que hace todo lo que habla con proveedores y MongoDB como única vía entre los dos.
 
-Un monorepo TypeScript con pnpm y Turbo, API y worker Node desplegables y MongoDB. La base YC-01 de taller es histórica; la integración actual del consultorio prueba dos plantillas de cita en un solo chat. [Guía ejecutable](prueba-plantillas.md): `Entrar → web → volver al chat → Ayuda → Uso → Recordatorio → Confirmación → Última respuesta → Salir`, esperando cada resultado. «Confirmo» del paciente no acredita un pago.
+**Estado:** todo lo de `/v1` está **implementado, apagado en producción** (`API_V1=off`; con `off`, `/v1` responde 404). Producción todavía sirve el canal anterior hasta desplegar el cambio de backend `refactor/un-solo-enfoque` ([En retiro](deuda-arquitectura.md#en-retiro)). El cobro real de punta a punta está **propuesto (sin verificar con dinero real)**.
+
+## Superficies
+
+| Superficie | Qué es | Dónde vive |
+| --- | --- | --- |
+| App móvil | Expo (expo-router). Entrar con código, alta, Hoy, Planes, Chat, Cobros, Pacientes y Ajustes; «¡Ya cayó!» a pantalla completa. Cliente de `/v1` y modo demo sin backend. | [en-corto-mobile](https://github.com/JustCarlos30/en-corto-mobile/blob/main/README.md) |
+| Dashboard web | React, servido en `/app/` del mismo origen que la API (bucket privado detrás de CloudFront). Hoy, Nuevo (formularios que arman `POST /v1/plans`), Planes, Chat, Cobros, Pagos, Pacientes, Avisos, Equipo, Ajustes y la puesta a punto `/listo`. | [en-corto-dashboard](https://github.com/JustCarlos30/en-corto-dashboard/blob/main/README.md) |
+| Landing | Sitio estático en Astro, publicado aparte por infra (`site`). No toca la API. | [en-corto-landing](https://github.com/JustCarlos30/en-corto-landing) |
+| api | HTTP: `/v1/*` (solo JSON, con bearer), `/v1/events` (SSE), `/webhooks/kapso`, `/webhooks/pey`, `/oauth/callback`, `/health`. No tiene credenciales para enviar mensajes ni para crear cobros. | [`apps/api`](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/api/src/main.ts) |
+| worker | Ejecuta planes aprobados, crea cobros en pey, manda WhatsApp por Kapso (plantillas y mensajes al paciente), concilia pagos, manda push por Expo, registra la CLABE en pey y llama a Google Calendar por MCP. | [`apps/worker`](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/worker/src/main.ts) |
+| MongoDB | Atlas M0 en producción. Colas, outbox de eventos, sesiones, cobros y pacientes. Ver [modelos](modelos.md). | — |
+| Kapso | WhatsApp del paciente (plantillas y mensajes dentro de la ventana de 24 h) y las dos plantillas a la profesional: código de acceso y «¡Ya cayó!». Ver [Kapso](integrations/kapso.md). | Proveedor |
+| pey | Cobro CoDi por push o QR, webhook firmado del pago y registro de la CLABE de cada consultorio. Ver [pey](integrations/pey.md). | Proveedor |
+| Google Calendar | Se conecta desde la app (D8) y el worker lo usa por MCP con una lista fija de herramientas ([ADR 0018](asistente/0018-conexiones-mcp.md)). Ver [Google](integrations/google.md). | Proveedor |
+| Expo Push | Avisos a la profesional: `payment.verified` («¡Ya cayó!»), `plan.created`, `chat.message`, `patient.alert`, cada uno con su preferencia. En preview no sale nada a Expo. | Proveedor |
+| SSE | `/v1/events` lee el outbox `app_events` con sondeo de ~1 s; ping cada 25 s y corte a los 10 min. Los eventos llevan solo IDs y estados. | api |
+
+«Tu equipo» en la app y el dashboard (En Corto, La Agenda, El Recordatorio, Memoria, Quién es quién, El Banco) son personajes de presentación que el cliente asigna según el tipo de paso ([`src/lib/agents.ts`](https://github.com/JustCarlos30/en-corto-dashboard/blob/main/src/lib/agents.ts)). Por dentro hay **un solo asistente** que planea con herramientas; El Banco no es inteligencia artificial, es la regla de verificación.
+
+### El asistente: memoria, conexiones y alma
+
+| Pieza | Qué es | Estado |
+| --- | --- | --- |
+| Memoria | Lo que recuerda: hechos que la profesional aprobó, en `business_memory` (`/v1/memory`). | Implementado, apagado en producción |
+| Conexiones | Con qué trabaja: calendario (Google por MCP), banco (pey) y WhatsApp hacia pacientes. | Implementado, apagado en producción |
+| Alma | Cómo trabaja y habla el equipo. Contrato propuesto `GET/PUT /v1/soul` con `voice` (`cercana`, `formal` o `directa`), `treatment` (`tu` o `usted`), `introduction` (hasta 160 caracteres), `rules` (hasta 600) y `updatedAt`; el planificador la usaría para redactar y proponer. No cambia la aprobación, la verificación de pagos, el consentimiento, la ventana de 24 h ni las plantillas fijas de WhatsApp. | **Propuesto / en PR** (rama `feature/alma-del-equipo` en backend, dashboard y mobile, sin mergear) |
+
+## Plan → aprobación → worker → verificación
+
+Nada que mueva dinero o le escriba a un paciente sale sin un plan aprobado. El chat de la app y los formularios del dashboard solo **proponen**; el toque en «Aprobar» es la aprobación; el worker ejecuta; el servidor verifica el pago.
+
+```mermaid
+flowchart TD
+    accTitle: Camino de un cobro desde la app
+    accDescr: El chat o un formulario propone un plan, la profesional lo aprueba, el worker lo ejecuta y el pago solo cuenta con webhook firmado y consulta a pey.
+    propose["App o dashboard: chat (POST /v1/chat/messages) o formulario (POST /v1/plans)"] --> plan[("assistant_plans: pending")]
+    plan --> approve["Profesional: Aprobar todo, algunos pasos o rechazar (POST /v1/plans/{id}/approve)"]
+    approve --> queue["api reclama los pasos y los deja en cola; espera hasta 4 s"]
+    queue --> worker["worker: runPlanSteps"]
+    worker --> flow{"¿PATIENT_FLOW=on?"}
+    flow -->|Sí| offer["WhatsApp al paciente: invitación a apartar (plantilla o mensaje libre)"]
+    offer --> choose["El paciente elige monto, push o QR y celular"]
+    flow -->|No| create
+    choose --> create["worker: un solo POST a pey (push o QR)"]
+    create --> webhook["pey → POST /webhooks/pey (firma Standard Webhooks)"]
+    webhook --> verify{"¿GET /transaction/{id} PAID, mismo id, monto, MXN, CODI y tipo?"}
+    verify -->|Sí| verified["Cobro verified + payment.verified en el outbox"]
+    verify -->|No o incierto| review["Revisión o reintento; nunca se acredita"]
+    verified --> notify["«¡Ya cayó!» por SSE y push (y plantilla opcional)"]
+```
+
+- `POST /v1/plans` pasa cada paso por `parseOperation` y la misma lista permitida que el asistente; un paso inválido rechaza todo (422). El api solo escribe `assistant_plans` (D10).
+- **El api nunca escribe cobros** (D11): su rol de Atlas no tiene INSERT ni UPDATE en `payment_charges` y `contract.test.ts` lo exige. Cancelar deja un pedido en `app_charge_requests` que atiende el worker.
+- Estados del plan: `pending`, `approved`/`done`, `partially_approved`, `rejected`, `expired`. Hay dos carriles: el de la profesional (`assistant` y `app`) y el «Mover cita» que pide un paciente (`patient`), que se aprueba en la app.
+- Pasos `Mover` y `Mensaje` (D17): reagendar por cuenta de la profesional sin tocar el cobro, y texto libre a un paciente solo con consentimiento, sin BAJA y con la ventana de 24 h abierta. Ambos se revisan al proponer y otra vez al ejecutar.
+- La regla de pago completa está en [verificación de pagos](integrations/verificacion-pagos.md). Una captura o un «ya pagué» nunca cuenta.
 
 ## Dependencias de código (Clean Architecture)
 
-| Capa | Responsabilidad en la prueba |
+| Capa | Responsabilidad |
 | --- | --- |
-| [Domain](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/domain/src/index.ts) | Plantillas, modos y estados. No conoce HTTP, Mongo, Kapso ni variables de entorno. |
-| [Application](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/index.ts) | `processNextOperatorCommand` coordina `OperatorChatStore`, `TemplateStore` y `TemplateSender`; revalida el grant antes de efectos y de devolver datos. `enqueueTemplateTest` prepara el trabajo; `recordTestReply` clasifica respuestas con `TestReplyStore`. `processNextTemplate` sirve al laboratorio sin empresa. |
-| [Adaptador Mongo](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/mongo/src/index.ts) | Implementa el almacenamiento, la reclamación atómica del trabajo y su resultado. |
-| [Adaptador Kapso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/index.ts) | Implementa el envío a un único destinatario. Para esta prueba usa el REST documentado, con un POST sin reintentos automáticos. |
-| [API](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/api/src/main.ts) y [worker](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/worker/src/main.ts) | Son los puntos de composición: leen [configuración](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/config/src/index.ts), crean adaptadores e inyectan los puertos. El worker usa la API key de envío de Kapso; la API solo necesita el secreto de firma para recibir. |
+| [Domain](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/domain/src/index.ts) | Cobro y sus estados, pasos del flujo del paciente, regla de coincidencia del pago, sesión, OTP, dispositivo y evento de la app. No conoce HTTP, Mongo, proveedores ni variables de entorno. |
+| [Application](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/index.ts) | Casos de uso (`use-cases/`: acceso de la app, alta, planes, cobros, chat, flujo del paciente, conciliación, push, registro de CLABE, conexiones) y los puertos que necesitan (`ports/`). |
+| [Adaptadores](https://github.com/JustCarlos30/en-corto-backend/tree/main/packages/adapters) | Un paquete por proveedor: `mongo`, `kapso`, `pey`, `expo`, `google`, `mcp`, `llm`, `cep`, `cipher`. Implementan los puertos. |
+| [api](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/api/src/main.ts) y [worker](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/worker/src/main.ts) | Puntos de composición: leen la [configuración](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/config/src/index.ts), crean adaptadores e inyectan los puertos. La API v1 vive en [`apps/api/src/http/v1/`](https://github.com/JustCarlos30/en-corto-backend/tree/main/apps/api/src/http/v1): un archivo por recurso en `routes/` y [`router.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/apps/api/src/http/v1/router.ts) que autentica y da forma a los errores. |
 
-**Regla para cada servicio:** las dependencias de código apuntan hacia dentro. `domain` no importa otras capas; `application` usa el dominio y define los puertos que necesita. HTTP, bases de datos y SDK de proveedores quedan fuera de ambas capas. Los adaptadores implementan los puertos y cada `apps/*/src/main.ts` elige qué adaptadores inyectar. Así se puede probar el caso de uso sin arrancar Docker.
+**Regla para cada servicio:** las dependencias de código apuntan hacia dentro. `domain` no importa otras capas; `application` usa el dominio y define sus puertos. HTTP, bases de datos y SDK de proveedores quedan fuera de ambas capas. Los adaptadores implementan los puertos y cada `apps/*/src/main.ts` elige qué inyectar. Así un caso de uso se prueba sin arrancar Docker (hay fakes en memoria en `application/src/testing/`).
 
 ### Estructura de cada paquete
 
-Un archivo por responsabilidad (orientativo: menos de 200 líneas) y `index.ts` solo reexporta.
+Un archivo por responsabilidad (orientativo: menos de 200 líneas) e `index.ts` solo reexporta.
 
 | Paquete | Carpetas |
 | --- | --- |
-| `domain` | `templates.ts`, `access.ts`, `time.ts`, `payments/` (cargo, evento, dinero, regla de coincidencia). Sin E/S ni `node:`. |
-| `application` | `ports/` (una interfaz por puerto), `use-cases/` (un caso de uso por archivo), `operations/` (tipo, `parse`, `help`, `execute` y `handlers/`). Reexporta los tipos de dominio que usan los adapters. |
-| `adapters/*` | Un archivo por pieza: cliente HTTP, firma de webhook, mapeo, decodificadores; en Mongo, `documents`, `indexes` y operaciones por agregado bajo `payments/`, `business-access/`, `operator-chat/`, `templates/`. |
-| `apps/api` | `http/` (cuerpo, respuestas, bearer) y `http/routes/` (una ruta o grupo por archivo); `main.ts` es el único punto de composición. |
+| `domain` | `templates.ts`, `access.ts`, `time.ts`, `payments/` (cobro, evento, dinero, regla de coincidencia), `app/` (sesión, OTP, dispositivo, evento, mensaje de chat). Sin E/S ni `node:`. |
+| `application` | `ports/` (una interfaz por puerto), `use-cases/` (un caso de uso por archivo), `operations/` (tipo, `parse`, `execute` y `handlers/` de cada paso de un plan). |
+| `adapters/*` | Un archivo por pieza: cliente HTTP, firma de webhook, mapeo, decodificadores; en Mongo, `documents`, `indexes` y operaciones por agregado (`payments/`, `app/`, `assistant/`, `chat/`, `events/`, `accounts/`, `connections/`, …). |
+| `apps/api` | `http/` (cuerpo, respuestas, bearer, IP del cliente), `http/routes/` y `http/v1/`; `main.ts` es el único punto de composición. |
 | `apps/worker` | `tasks/` y `payments/` por flujo; `main.ts` es el único punto de composición. |
 
 Las reglas de negocio que aún viven fuera de su capa están en [deuda de arquitectura](deuda-arquitectura.md).
 
-`BusinessAuthStore` gestiona enlace, sesión y grant; `OperatorChatStore` persiste la cola `operator_chat_commands`. El [flujo de acceso](acceso-empresa.md#flujo-técnico) vincula número preautorizado, empresa y operadora. Cada mensaje captura el grant vigente **al recibirlo**: sin grant solo se invita a escribir Entrar y repetir, no se autoriza retroactivamente tras login. [Modelos](modelos.md) detalla índices, TTL y transiciones. La cookie nunca sale del navegador hacia el chat. `BUSINESS_CHAT_PHONE` es el teléfono público internacional opcional del negocio para volver, distinto del `phone_number_id` y del paciente; [acceso](acceso-empresa.md#probar-y-conectar) documenta el fallback manual actual.
+## WhatsApp del paciente
 
-## Flujo técnico de plantillas
+**Implementado** (`PATIENT_FLOW=on`). El webhook `POST /webhooks/kapso` verifica la firma HMAC sobre los bytes recibidos, responde 200 rápido y guarda el mensaje del paciente con cita abierta en `patient_inbox`; el worker lo atiende uno a uno con [`patient-flow.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/patient-flow.ts). Lo que la profesional debe saber le llega como `patient.alert` por SSE y push. Detalle de pasos, plantillas y BAJA en [WhatsApp del paciente](flujos-whatsapp.md).
 
-**Implementado en empresa por chat.** El `200` del webhook solo acusa recepción; el worker responde por WhatsApp. El `202` con ID y la consulta HTTP posterior pertenecen únicamente al laboratorio `preview` sin empresa. Ver [recorrido de prueba](prueba-plantillas.md#recorrido-del-usuario).
+## Local
 
-```mermaid
-flowchart TD
-    accTitle: Procesamiento de una prueba de plantilla
-    accDescr: Un texto firmado de la operadora se encola con su grant. El worker revalida antes del envío y de responder al chat.
-    request["Texto firmado reciente: Recordatorio o Confirmación"] --> queue[("operator_chat_commands: queued con grant al recibir")]
-    queue --> ack["API: 200, solo ACK técnico"]
-    queue --> worker["Worker: claim → processing"]
-    worker --> valid{"¿Operadora actual y grant vigente?"}
-    valid -->|No| reject["denied: invita a Entrar y repetir en chat"]
-    valid -->|Sí| job[("tenant_template_jobs: queued → processing")]
-    job --> recheck{"¿Sigue autorizada antes del efecto?"}
-    recheck -->|No| reject
-    recheck -->|preview| preview["previewed: texto local"]
-    recheck -->|live| kapso["Kapso: un envío al paciente configurado"]
-    kapso -->|Acepta con ID| accepted["accepted"]
-    kapso -->|Rechaza| failed["failed"]
-    kapso -->|Resultado incierto| unknown["unknown"]
-    preview --> saved[("Mongo: resultado")]
-    accepted --> saved
-    failed --> saved
-    unknown --> saved
-    saved --> auth{"¿Sigue autorizada al devolver datos?"}
-    auth -->|Sí| read["Respuesta al chat de operadora; comando done"]
-    auth -->|No| reject
-```
+En [Compose](../../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 y el worker se hablan por la red interna. Las imágenes de Node corren el código compilado como usuario no root. `pnpm e2e --all` levanta un stack aislado en `preview` sin proveedores; ver [E2E](e2e.md).
 
-El destinatario se fija en el worker con `KAPSO_TEST_TO`. `accepted` acredita aceptación por Kapso; la recepción se comprueba en el chat. Si el worker cae después de reclamar el trabajo, puede quedar en `processing`; ni ese caso ni `unknown` disparan un reenvío automático. La autorización se comprueba antes de actuar y antes de devolver datos; una revocación no deshace efectos ya realizados.
-
-En [Compose](../../compose.yaml) solo se publica la API en `127.0.0.1`; Mongo 7 y el worker se comunican por la red interna. Las imágenes de Node ejecutan el código compilado como usuario no root.
-
-## Respuesta del chat de prueba
-
-**Implementado.** [Kapso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/receiver.ts) adapta los bytes de entrada al [caso de uso](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/record-test-reply.ts). El E2E `kapso-replies` ensaya el callback con datos sintéticos y persistencia real. Una respuesta no se atribuye a la última plantilla ni confirma por sí sola una cita o un pago.
-
-```mermaid
-flowchart TD
-    accTitle: Recepción de una respuesta firmada de Kapso
-    post["POST /webhooks/kapso"] --> sign{"¿Firma válida sobre los bytes recibidos?"}
-    sign -->|No| reject["401"]
-    sign -->|Sí| chat{"¿Mensaje entrante del único chat configurado?"}
-    chat -->|No aplica| skip["200: ignorado"]
-    chat -->|Sí| save["Clasificar e insertar en Mongo con claves únicas"]
-    save -->|Nuevo o repetido| ack["200: recorded o duplicate"]
-    save -->|Fallo de almacenamiento| retry["503: Kapso puede reintentar"]
-    ack --> command["Operadora: nuevo texto Última respuesta"]
-    command --> auth{"¿Grant vigente al recibir, procesar y responder?"}
-    auth -->|Sí| read["Worker: devuelve opción y fecha al chat de operadora"]
-    auth -->|No| denied["Solo Entrar y repetir la solicitud"]
-```
-
-En empresa la consulta es por chat: `/empresa/uso`, `/templates`, `/template-tests`, `/template-tests/:id` y `/test-chat/replies/latest` devuelven 404 incluso con cookie o Bearer. Solo el laboratorio `preview` sin empresa expone catálogo y pruebas por HTTP, y consulta de respuestas con Bearer si está configurado el receptor. `Uso` cuenta solicitudes, aceptadas por Kapso y respuestas únicas de la empresa/modo; no pagos. `Salir` y el logout web revocan las sesiones activas de la operadora en ese ámbito; no cubren cobros CoDi.
-
-La demo sintética CLI `pnpm e2e --all` usa un solo stack aislado, autentica primero y continúa con plantillas y respuestas por chat simulado; no llama a proveedores. Para acreditar WhatsApp real sigue la [prueba de un chat sin portal](prueba-plantillas.md#2-verlas-en-whatsapp-de-verdad).
-
-## Siguiente integración
-
-La siguiente integración es asociar la respuesta a una cita autorizada y, con cuenta de pey activa, probar un push de $0.01. `POST /webhooks/pey` sigue pendiente. El pago se verificará mediante la [regla de firma y consulta a pey](integrations/verificacion-pagos.md), independientemente del LLM. Ver [dudas del plan](dudas-hackaton.md), [roadmap](../guia/06-tareas.md) y [flujo Git](git-workflow.md).
-
-**Archify:** [mapa de servicios](../archify/sistema.html) · [mensajería y persistencia](../archify/plantillas.html) · [consulta de datos por empresa](../archify/datos.html).
+**Archify:** [mapa de servicios](../archify/sistema.html) · [plan → aprobación → ejecución → verificación](../archify/plan.html) · [cobro](../archify/cobro.html) · [mensajería y plantillas](../archify/plantillas.html) · [origen y destino de cada dato](../archify/datos.html).

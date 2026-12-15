@@ -1,53 +1,72 @@
-# Probar dos plantillas en un mismo chat
+# Prueba de plantillas
 
 > 🛠️ **Referencia técnica** · [Índice técnico](README.md) · Explicación sin tecnicismos: [guía](../guia/07-demo-hackaton.md)
 
-**Decisión de producto:** las pruebas de plantillas se piden y consultan por WhatsApp (la app y el dashboard de la API v1 no las exponen). `recordatorio` y `confirmacion` son plantillas de **cita**, sin importes, variables ni cobros. El worker fija un único destinatario en `KAPSO_TEST_TO`; la operadora no elige paciente por HTTP ni desde un portal.
+Las plantillas son los únicos mensajes que WhatsApp deja mandar fuera de la ventana de 24 h. En Corto usa cinco en el producto (tres al paciente y dos a la profesional) y una más solo en el laboratorio. Aquí está qué hace cada una y qué se puede probar hoy con el código, sin inventar pasos que no existen.
+
+## Catálogo
+
+| Plantilla | Variable | A quién | Variables y botones | Dónde se usa |
+| --- | --- | --- | --- | --- |
+| Apartar cita | `KAPSO_TEMPLATE_CITA` | Paciente | Nombre, consultorio, fecha y pago; «Pagar ahora» y «Necesito cambiar» | Flujo de cita al aprobarse un cobro (`PATIENT_FLOW=on`) |
+| Recordatorio de cita | `KAPSO_TEMPLATE_CITA_RECORDATORIO` | Paciente | Nombre, consultorio y fecha; «Ahí estaré» y «Necesito cambiar» | Día anterior a la cita |
+| Recordatorio de pago | `KAPSO_TEMPLATE_RECORDATORIO` | Paciente | Sin variables | Paso «Recordar» de un plan aprobado |
+| «¡Ya cayó!» | `KAPSO_TEMPLATE_YA_CAYO` | Profesional | Alias e importe | Opcional, al verificarse un pago (además de push y SSE) |
+| Código de acceso | `KAPSO_TEMPLATE_OTP` | Profesional | Código de 6 dígitos, categoría *Authentication* con botón «copiar código» | `POST /v1/auth/otp` |
+| Confirmación | `KAPSO_TEMPLATE_CONFIRMACION` | Destinatario de prueba | Sin variables | **Solo laboratorio** de plantillas |
+
+Todas usan el idioma `KAPSO_TEMPLATE_LANGUAGE` (por omisión `es_MX`). Meta tiene que aprobarlas antes de usarlas en live; mientras `KAPSO_TEMPLATE_OTP` no esté aprobada, entrar a la app en live responde 503. El laboratorio reutiliza `KAPSO_TEMPLATE_RECORDATORIO` con el texto fijo «PRUEBA: …» del [catálogo local](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/domain/src/templates.ts); en WhatsApp sale el texto que aprobó Meta. Cuándo sale cada mensaje del paciente: [WhatsApp del paciente](flujos-whatsapp.md).
 
 ## Recorrido del usuario
 
 ```mermaid
 flowchart TD
-    goal["Comparar recordatorio y confirmación"] --> where{"¿Ensayo sintético o teléfono real?"}
-    where -->|Sintético| cli["pnpm e2e --all: un stack preview y chat firmado simulado"]
-    where -->|Real| ready["Número de producción y dos plantillas APPROVED"]
-    ready --> login["Operadora: Entrar → web → clic Entrar → volver al chat"]
-    login --> help["Ayuda → Uso; esperar cada respuesta"]
-    help --> first["Recordatorio"]
-    first --> seen{"¿Se ve en el chat del paciente?"}
-    seen -->|No o incierto| review["Revisar chat y proveedor antes de repetir"]
-    seen -->|Sí| next["Confirmación → comprobar recepción"]
-    next --> respond["Paciente: Confirmo o Reprogramar"]
-    respond --> result["Operadora: Última respuesta → Uso → Salir"]
+    accTitle: Qué prueba de plantillas usar
+    accDescr: Según lo que se quiera comprobar, el laboratorio en preview, las pruebas del backend o un despliegue live con la API v1 encendida.
+    goal["¿Qué quieres comprobar?"] --> what{"¿Texto local o envío real?"}
+    what -->|Texto local| lab["Laboratorio HTTP en preview sin empresa: pnpm test:templates"]
+    what -->|Parámetros del paciente| unit["Pruebas del backend: patient-flow.test.ts"]
+    what -->|Envío real| live{"¿Despliegue live con API_V1=on?"}
+    live -->|Sí| app["Desde la app: código de acceso, cobro aprobado, recordatorio"]
+    live -->|No, como producción hoy| retiro["Solo por el canal en retiro"]
 ```
 
-La secuencia es parte de la prueba. `Confirmación` envía una plantilla y no depende de que el paciente haya respondido; aquí se envía después del recordatorio para poder observar cada resultado. `Confirmo` registra una opción: no paga, no autoriza un push y no se atribuye automáticamente a la última plantilla.
+## 1. Laboratorio HTTP en preview, sin credenciales
 
-## 1. Demo sintética CLI, sin credenciales
-
-Desde la raíz, con Node ≥20, pnpm 9 y Docker Compose:
+Con Node ≥ 20, pnpm 9 y Docker Compose, y con `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` y `BUSINESS_PUBLIC_ORIGIN` sin configurar:
 
 ```sh
-pnpm e2e --all
+docker compose up --build --wait
+pnpm test:templates            # testing/e2e/preview-templates.mjs
+curl http://127.0.0.1:3000/templates
+docker compose down
 ```
 
-El runner crea **un solo stack aislado** API + worker + Mongo para los tres recorridos, en `preview`, con números y secretos efímeros. Primero `business-access` simula «Entrar», consume privadamente el enlace del worker y canjea la sesión; después `templates` y `kapso-replies` siguen usando ese chat autenticado. Comprueba previews del catálogo, uso y una respuesta sintética duplicada. Al final cierra sesión y elimina el proyecto y su volumen. No llama a Kapso/pey ni acredita recepción real en WhatsApp. No arranques Compose manualmente para este comando.
+`pnpm test:templates` pide `recordatorio` y `confirmacion` a `POST /template-tests`, espera a que el worker las deje `previewed` y comprueba que el texto coincide con el catálogo. Si cambias `API_PORT`, ajusta `TEMPLATE_TEST_BASE_URL`. Estas rutas solo existen en `preview` y sin empresa; con una empresa configurada responden 404. No manda nada a WhatsApp ni prueba las plantillas del paciente con sus variables: solo comprueba que la cola y el worker funcionan.
 
-**Laboratorio HTTP opcional, solo `preview` sin empresa:** con `BUSINESS_ID`, `BUSINESS_OPERATOR_PHONES` y `BUSINESS_PUBLIC_ORIGIN` sin configurar y sin credenciales reales, `docker compose up --build --wait` seguido de `pnpm test:templates` imprime ambos textos `previewed`; `curl http://127.0.0.1:3000/templates` permite leer el catálogo. Si cambias `API_PORT`, ajusta `TEMPLATE_TEST_BASE_URL`. Detén con `docker compose down`. Estos diagnósticos devuelven **404 en empresa**, incluso con cookie. Este laboratorio no es la demo de operación de empresa.
+**Código de acceso en preview.** Con `API_V1=on` y `TEMPLATE_TEST_MODE=preview`, `POST /v1/auth/otp` no manda plantilla: el api devuelve el código en `testCode` y lo escribe en el log con el teléfono enmascarado. Así lo usa el E2E `app-v1`.
+
+**Parámetros del paciente.** Qué variables y botones lleva cada plantilla del paciente lo comprueban las pruebas de `patient-flow.ts` en el [backend](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/patient-flow.ts). En `preview` el flujo de cita no le escribe a nadie.
 
 ## 2. Verlas en WhatsApp de verdad
 
-1. Conecta un número **de producción** en Kapso y registra dos plantillas de texto sin variables. Espera a ver ambas `APPROVED` en el idioma elegido. El catálogo local está en [`packages/domain/src/index.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/domain/src/index.ts); `preview` muestra esos ejemplos, mientras WhatsApp envía lo aprobado por Meta. El [sandbox de Kapso](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md) no envía plantillas.
-2. Configura privadamente el [acceso de empresa](acceso-empresa.md#probar-y-conectar), incluido `live`, HTTPS, Mongo con TLS/SCRAM, operadoras y firma del webhook. Añade `KAPSO_TEST_TO` (un paciente de prueba consentido, internacional y distinto de las operadoras), `KAPSO_TEMPLATE_LANGUAGE`, `KAPSO_TEMPLATE_RECORDATORIO` y `KAPSO_TEMPLATE_CONFIRMACION` con los nombres exactos aprobados. `BUSINESS_CHAT_PHONE`, opcional para volver, es el teléfono público del negocio; no es ni el ID de Kapso ni el paciente. Aplica las variables a API y worker y ejecuta `docker compose up --build --wait` en ese despliegue.
-3. Desde el WhatsApp **de la operadora preautorizada**, escribe `Entrar`, abre el enlace y pulsa **Entrar**. Vuelve al mismo chat por el enlace de vuelta si aparece, o manualmente. No copies la cookie ni el enlace al paciente. La web solo debe confirmar el acceso y permitir cerrar sesión; no hay botones de envío ni métricas.
-4. Envía `Ayuda`, espera la lista y envía `Uso`. Guarda privadamente la referencia inicial de **solicitudes, aceptadas por Kapso y respuestas únicas**. Envía `Recordatorio` y espera su resultado. Comprueba en el teléfono del paciente que llegó antes de enviar `Confirmación`; luego comprueba la segunda recepción. Cada mensaje nuevo es una solicitud nueva; no repitas a ciegas.
-5. Pide al paciente que escriba `Confirmo` o `Reprogramar` al negocio. Desde el chat de la operadora, envía `Última respuesta` y después `Uso`. Antes de recibir respuestas se indica que no hay ninguna; después se muestra `confirmo`, `reprogramar` u `otra` y la fecha recibida. No se conserva el texto libre. Una redelivery del mismo mensaje no suma una segunda respuesta única; dos mensajes distintos sí pueden hacerlo.
-6. Envía `Salir`. Comprueba que `Uso` solo invita a `Entrar` y repetir la solicitud; si vuelves a la web, la sesión también queda invalidada. Alternativamente, **Cerrar sesión** en la web revoca igualmente las sesiones activas de esa operadora. Un comando enviado sin grant no se ejecuta después del login: vuelve a enviarlo como mensaje nuevo una vez autenticada.
+Hace falta un número de producción en Kapso (el [sandbox](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md) no envía plantillas), las plantillas `APPROVED` en el idioma elegido y un despliegue `live` con Mongo con TLS y SCRAM. Con `API_V1=on` y `PAYMENTS_ENABLED=1`:
 
-El paciente no inicia sesión. Para recibir texto no hace falta plantilla; en el sandbox se requiere sesión activada por el probador, pero eso no habilita el envío de plantillas. El webhook debe ser el firmado `kapso` v2 del número, sin buffering; los comandos de operadora requieren texto reciente, no botones ni mensajes reenviados como credenciales.
+| Plantilla | Cómo dispararla hoy |
+| --- | --- |
+| Código de acceso | Pide el código en la pantalla de entrar de la app o del dashboard. |
+| Apartar cita | Con `PATIENT_FLOW=on`, da de alta un paciente de prueba con consentimiento, propón un cobro (Nuevo → Cobrar o el chat) y apruébalo. Si la plantilla falta, el mensaje sale como texto libre y solo llega si el paciente escribió en las últimas 24 h. |
+| Recordatorio de pago | Propón y aprueba un paso «Recordar» con una hora futura para un cobro de ese paciente. |
+| Recordatorio de cita | Sale solo el día anterior a una cita con flujo de cita; no hay forma de forzarlo desde la app. |
+| «¡Ya cayó!» | Solo sale después de un pago verificado por pey (webhook firmado y consulta). Todavía no hay un pago real verificado de punta a punta. |
+| Confirmación | No se puede mandar en vivo desde la app: el laboratorio solo corre en `preview` y la única forma de pedirla en live es el comando de la operadora por WhatsApp, que es del canal en retiro. |
+
+**Hoy en producción:** corre con `API_V1=off`, así que la app y el dashboard no funcionan ahí y nada de la tabla se puede disparar desde ellos. Mientras tanto, probar plantillas en vivo en producción depende del canal en retiro (la operadora pidiéndolas por WhatsApp); ver [En retiro](deuda-arquitectura.md#en-retiro).
+
+Usa siempre un paciente de prueba propio, con consentimiento y distinto del número de la profesional. No pegues números reales en issues ni en el repo.
 
 ## 3. Interpretar el resultado
 
-`queued` y `processing` son estados internos del trabajo. `previewed` acredita texto local. `accepted` significa **aceptación de Kapso**, no entrega ni lectura. La respuesta de la operadora lo explicita. Ante `failed`, revisa configuración, aprobación e idioma antes de pedir otro envío. Ante `unknown` o un trabajo detenido en `processing` tras un corte, revisa primero el chat y el historial del proveedor: no hay reenvío automático. Un cierre de sesión no deshace un envío ya efectuado.
+`queued` y `processing` son estados internos de un trabajo del laboratorio; `previewed` acredita solo texto local. Que Kapso acepte un envío significa aceptación del proveedor, no entrega ni lectura: compruébalo en el teléfono. Ante un rechazo, revisa nombre exacto, aprobación e idioma antes de repetir. Ante un resultado incierto o un trabajo detenido tras un corte, revisa primero el teléfono y el historial de Kapso: no hay reenvío automático.
 
-En empresa no existen consultas operativas por `/empresa/uso`, `/templates`, `/template-tests/:id` o `/test-chat/replies/latest`, ni aun con cookie válida. Las instrucciones históricas de pulsar «Pedir recordatorio» en un portal o consultar la respuesta con navegador quedan **superadas** por este recorrido de chat. Consulta [la arquitectura](architecture.md#flujo-técnico-de-plantillas), [modelos](modelos.md) y [E2E](e2e.md).
+Ver [arquitectura](architecture.md), [modelos](modelos.md) y [E2E](e2e.md).

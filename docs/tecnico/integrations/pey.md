@@ -25,9 +25,11 @@ Investigado el 2026-12-07 contra `https://docs.pey.mx`. **[V]** verificado, **[I
 
 ## Implementación en el repositorio
 
-`packages/adapters/pey` implementa creación push, consulta activa y verificación
-Standard Webhooks sobre bytes originales. API recibe `/webhooks/pey`; worker
-concilia eventos persistidos. ID de cuenta y API son configuración del servidor.
-El intento incierto de creación no se reintenta. Ver el [recorrido y sus
-invariantes](../flujos-whatsapp.md), incluida la política conservadora de importes
-con comisiones/propinas y la simulación aislada.
+**Implementado y probado con simuladores; sin verificar con dinero real.** [`packages/adapters/pey`](https://github.com/JustCarlos30/en-corto-backend/tree/main/packages/adapters/pey) implementa:
+
+- **Cobro CoDi por push o QR.** Solo el worker crea cobros, después de un plan aprobado en la app (con `PATIENT_FLOW=on`, cuando el paciente eligió monto y forma de pago). El intento incierto de creación no se reintenta.
+- **Webhook (D14).** pey tiene un solo webhook por API key, sin elegir eventos, hacia `https://<api>/webhooks/pey`; su secreto `whsec_…` va en `PEY_WEBHOOK_SECRET` del api. Se aceptan `codi.pn.payment_received` (push) y `codi.qr.payment_received` (QR); cualquier otro tipo firmado responde 200 `ignored`. Firma Standard Webhooks sobre los bytes originales, ventana de 5 min. Con `PEY_BANK_ACCOUNT_ID`, el `bankAccountId` firmado debe ser esa cuenta o la cuenta propia activa del consultorio dueño del cobro (leída de Mongo, nunca del aviso). Un QR sin metadata de vuelta se encuentra por su IDC solo mientras no tiene pago.
+- **Conciliación.** El worker consulta `GET /transaction/{id}` y solo con `PAID`, mismo id, importe, `MXN`, `CODI` y tipo (`API_CODI_PN` o `API_CODI_QR`) marca el cobro `verified`. Ver [verificación de pagos](verificacion-pagos.md).
+- **Registro de la CLABE de cada consultorio (D13, D15).** `BANK_REGISTRATION=pey` registra con `POST /bank-account` y sondea `GET /bank-account/{id}` hasta que CoDi queda activo; `manual` deja la revisión a la plataforma. El estado se ve en `GET /v1/me` y se reintenta con `POST /v1/me/bank/retry`. Con `BANK_ROUTING=on` los cobros nuevos van a la cuenta propia ya activa; si no, a la de la plataforma.
+
+IDs de cuenta y API key son configuración del servidor y deben ser iguales en api y worker. Recorrido, política conservadora de importes con comisiones o propinas y simulación aislada en [WhatsApp del paciente](../flujos-whatsapp.md#conciliación-y-resultados-inciertos).

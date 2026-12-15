@@ -31,6 +31,8 @@ Localmente, el hook pre-commit corre la misma versión de Gitleaks sobre lo que 
 
 ## Operación de acceso
 
+> Esta sección describe el canal en retiro (operadora por WhatsApp y panel); ver [En retiro](docs/tecnico/deuda-arquitectura.md#en-retiro).
+
 - La operadora debe estar preautorizada en `BUSINESS_OPERATOR_PHONES`. Los comandos son **texto** entrante con firma válida del canal y timestamp reciente (máximo cinco minutos de antigüedad, tolerancia futura un minuto). Una respuesta `Confirmo` del paciente solo registra una opción; no inicia sesión, no demuestra pago y no autoriza cobros CoDi.
 - La cookie permanece en el navegador: **nunca se copia al chat**. `BUSINESS_CHAT_PHONE` es el teléfono público internacional del negocio para [volver a la conversación](docs/tecnico/acceso-empresa.md#probar-y-conectar), no el ID del canal ni el número del paciente. Si no se configura, la operadora vuelve manualmente al chat.
 - `operator_chat_commands` conserva el grant existente al recibir el mensaje. Sin grant solo invita a `Entrar` y repetir en chat; no se ejecuta después del login. El worker verifica operadora actual y grant al procesar, antes del efecto de envío y de devolver datos. `Uso` expone solicitudes, aceptadas por Kapso y respuestas únicas, nunca pagos. El [modelo](docs/tecnico/modelos.md#comandos-y-grants-de-operadora) detalla campos, estados, índice único por `(businessId, mode, messageKey)`, cola por ámbito y TTL de creación + 24 h. La purga asíncrona no reemplaza comprobar vigencia.

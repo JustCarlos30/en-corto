@@ -2,6 +2,8 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#d-el-paciente-paga)
 
+> **Nota (enfoque único):** el flujo del paciente sigue vigente, pero la profesional aprueba en la app o el dashboard; lo que este ADR dice del «Aprobar» o el «Sí» de la operadora por WhatsApp es del canal [en retiro](../deuda-arquitectura.md#en-retiro).
+
 - **Estado:** vigente (10 dic 2026). Se activa con `PATIENT_FLOW=on`; apagado, `Aprobar` sigue mandando el push directo.
 - **Implementación:** [`patient-flow.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/application/src/use-cases/patient-flow.ts), [`patient-decoder.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/patient-decoder.ts), [`patient-sender.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/kapso/src/patient-sender.ts), [`payments/flow.ts`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/mongo/src/payments/flow.ts) y `createQr` en [`adapter-pey`](https://github.com/JustCarlos30/en-corto-backend/blob/main/packages/adapters/pey/src/client.ts).
 

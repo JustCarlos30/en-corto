@@ -2,37 +2,191 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "E2E por impacto · IMPLEMENTADO",
+    "title": "E2E por impacto",
     "locale": "es",
     "quality_profile": "showcase",
     "output": "docs/archify/e2e.html",
-    "legend": { "mode": "hidden" }
+    "parentHref": "index.html",
+    "legend": {
+      "mode": "hidden"
+    }
   },
-  "lanes": [{ "id": "ejecucion", "label": "Del cambio a la evidencia local" }],
-  "mainPath": ["diff", "selector", "seleccion", "stack", "recorridos", "limpieza", "resultado"],
+  "lanes": [
+    {
+      "id": "flujo",
+      "label": "Del cambio a la evidencia local"
+    }
+  ],
+  "mainPath": [
+    "diff",
+    "selector",
+    "seleccion",
+    "stack",
+    "appv1",
+    "limpieza"
+  ],
   "nodes": [
-    { "id": "diff", "lane": "ejecucion", "col": 0, "yOffset": 0, "type": "backend", "label": "Diff de Git", "sublabel": "base + staged + local + nuevos", "explanation": "Fuente local: scripts/e2e/impact.mjs:79–114. Incluye borrados y ambos nombres de renombres. En PR se compara desde el ancestro común de la base. Si Git no puede calcularla, falla explícitamente: no produce una selección vacía de éxito." },
-    { "id": "selector", "lane": "ejecucion", "col": 0, "yOffset": 130, "type": "security", "label": "Selector + razones", "sublabel": "Mapear rutas a recorridos", "explanation": "Fuente local: scripts/e2e/impact.mjs:116–219. Una ruta compartida o desconocida selecciona todos. La unión de coincidencias conserva la cobertura compartida. --plan imprime la selección y sus razones sin arrancar contenedores; --flow permite iterar explícitamente sobre un recorrido." },
-    { "id": "docs", "lane": "ejecucion", "col": 1, "yOffset": 130, "type": "backend", "label": "Sin Docker", "sublabel": "Solo docs o sin cambios", "tag": "Docs: pnpm docs:check", "explanation": "Markdown y las vistas de Archify son documentación. La comprobación de enlaces y la validación del diagrama son independientes de los E2E del producto." },
-    { "id": "seleccion", "lane": "ejecucion", "col": 0, "yOffset": 280, "type": "backend", "label": "Flujos afectados", "sublabel": "templates · kapso-replies", "tag": "+ business-access", "explanation": "Fuente local: scripts/e2e/impact.mjs:3–16 y 116–184. Compartido o desconocido selecciona todos; los cambios específicos seleccionan la unión de flujos afectados." },
-    { "id": "todos", "lane": "ejecucion", "col": 1, "yOffset": 280, "type": "backend", "label": "Todos los flujos", "sublabel": "Nightly / manual / --all", "explanation": "Fuente local: .github/workflows/e2e.yml:34–67. Nightly y ejecución manual fuerzan todos los recorridos. El selector también elige todos ante infraestructura, configuración compartida o rutas desconocidas, para evitar un verde vacío." },
-    { "id": "stack", "lane": "ejecucion", "col": 0, "yOffset": 430, "type": "cloud", "label": "Un stack Compose", "sublabel": "Unión de servicios + Mongo", "tag": "Proyecto, puerto y volumen propios", "explanation": "Fuentes locales: scripts/e2e/run.mjs:33–88 y docs/e2e.md:23. kapso-replies requiere API y Mongo; templates y business-access añaden worker. Un único proyecto Compose por ejecución reúne los servicios necesarios, con secretos efímeros y sin heredar credenciales de la aplicación." },
-    { "id": "recorridos", "lane": "ejecucion", "col": 0, "yOffset": 580, "type": "security", "label": "Probar en preview", "sublabel": "API lista + aserciones de usuario", "tag": "Sin envíos a WhatsApp ni pey", "explanation": "Fuentes locales: scripts/e2e/run.mjs:63–79 y 131–192; docs/e2e.md:5–9. Los recorridos seleccionados se ejecutan sobre el mismo stack. Se mide el arranque por separado del tiempo por flujo. La simulación con datos sintéticos no acredita proveedores de producción." },
-    { "id": "limpieza", "lane": "ejecucion", "col": 0, "yOffset": 730, "type": "backend", "label": "Limpiar siempre", "sublabel": "Logout + down + volúmenes", "explanation": "Fuente local: scripts/e2e/run.mjs:193–219. El bloque finally limpia el proyecto aun si el arranque o una aserción falla; las señales de interrupción conservan salida de error y permiten la limpieza." },
-    { "id": "resultado", "lane": "ejecucion", "col": 0, "yOffset": 860, "type": "security", "label": "Resultado del comando", "sublabel": "Falla si servicios o checks fallan", "explanation": "Fuentes locales: scripts/e2e/run.mjs:24–30 y 117–121; docs/e2e.md:23." }
+    {
+      "id": "diff",
+      "lane": "flujo",
+      "col": 0,
+      "type": "backend",
+      "label": "Diff de Git",
+      "sublabel": "base + staged + local + nuevos",
+      "explanation": "scripts/e2e/impact.mjs. Incluye borrados y ambos nombres de un renombre. En un PR compara desde el ancestro común con la base; si Git falla, falla explícitamente.",
+      "yOffset": -375
+    },
+    {
+      "id": "selector",
+      "lane": "flujo",
+      "col": 0,
+      "type": "security",
+      "label": "Selector + razones",
+      "sublabel": "rutas → recorridos",
+      "explanation": "Una ruta compartida o desconocida selecciona todos; el submodule backend selecciona todos. pnpm e2e:plan imprime la selección sin arrancar contenedores.",
+      "yOffset": -225
+    },
+    {
+      "id": "docs",
+      "lane": "flujo",
+      "col": 2,
+      "type": "backend",
+      "label": "Sin Docker",
+      "sublabel": "Solo docs o Archify",
+      "explanation": "Markdown y las vistas de docs/archify no arrancan servicios; se comprueban con pnpm docs:check y los gates de Archify.",
+      "yOffset": -225
+    },
+    {
+      "id": "seleccion",
+      "lane": "flujo",
+      "col": 0,
+      "type": "backend",
+      "label": "Recorridos afectados",
+      "sublabel": "app-v1 y los demás",
+      "explanation": "Flujos registrados: business-access, templates, kapso-replies y app-v1. La unión de coincidencias conserva la cobertura compartida.",
+      "yOffset": -75
+    },
+    {
+      "id": "todos",
+      "lane": "flujo",
+      "col": 2,
+      "type": "backend",
+      "label": "Todos",
+      "sublabel": "Nightly · manual · --all",
+      "explanation": ".github/workflows/e2e.yml: el control nocturno y la ejecución manual corren todos los recorridos.",
+      "yOffset": -75
+    },
+    {
+      "id": "stack",
+      "lane": "flujo",
+      "col": 0,
+      "type": "cloud",
+      "label": "Un proyecto Compose",
+      "sublabel": "Mongo + api + worker",
+      "explanation": "scripts/e2e/run.mjs: puerto y volumen propios, modo preview y secretos efímeros (APP_OTP_SECRET y APP_RATE_SECRET con app-v1). No llama a WhatsApp, pey ni Expo.",
+      "yOffset": 75
+    },
+    {
+      "id": "appv1",
+      "lane": "flujo",
+      "col": 0,
+      "type": "security",
+      "label": "app-v1",
+      "sublabel": "API v1 de punta a punta",
+      "explanation": "Código con testCode de preview, tokens que rotan y reúso que revoca la familia, /v1/me, SSE, plan aprobado que el worker ejecuta (el perfilador de Mongo comprueba que solo el worker escribe payment_charges), cancelación 200/202 y 409, push simulado, preferencias y chat.",
+      "yOffset": 225
+    },
+    {
+      "id": "viejos",
+      "lane": "flujo",
+      "col": 2,
+      "type": "external",
+      "label": "Recorridos del chat",
+      "sublabel": "business-access, templates, kapso-replies",
+      "tag": "Camino en retiro",
+      "explanation": "Ejercitan a la operadora por WhatsApp (Entrar, Ayuda, Uso, plantillas, Última respuesta, Salir) con support/operator-chat.mjs. app-v1 también usa ese chat para preparar un borrador. Quedarán obsoletos al retirar ese camino; este PR no los cambia.",
+      "yOffset": 75
+    },
+    {
+      "id": "limpieza",
+      "lane": "flujo",
+      "col": 0,
+      "type": "backend",
+      "label": "Limpiar siempre",
+      "sublabel": "down + volúmenes",
+      "explanation": "El runner elimina proyecto y volúmenes aun si una aserción falla; el comando falla si un servicio o un recorrido falla.",
+      "yOffset": 375
+    }
   ],
   "edges": [
-    { "from": "diff", "to": "selector" },
-    { "from": "selector", "to": "docs", "label": "Ningún flujo", "role": "branch" },
-    { "from": "selector", "to": "seleccion", "label": "Hay impacto" },
-    { "from": "todos", "to": "seleccion", "label": "Forzar todos" },
-    { "from": "seleccion", "to": "stack" },
-    { "from": "stack", "to": "recorridos" },
-    { "from": "recorridos", "to": "limpieza", "label": "Éxito o error" },
-    { "from": "limpieza", "to": "resultado" }
+    {
+      "id": "a",
+      "from": "diff",
+      "to": "selector"
+    },
+    {
+      "id": "b",
+      "from": "selector",
+      "to": "docs",
+      "label": "Ningún recorrido",
+      "role": "branch"
+    },
+    {
+      "id": "c",
+      "from": "selector",
+      "to": "seleccion",
+      "label": "Hay impacto"
+    },
+    {
+      "id": "d",
+      "from": "todos",
+      "to": "seleccion",
+      "label": "Forzar todos"
+    },
+    {
+      "id": "e",
+      "from": "seleccion",
+      "to": "stack"
+    },
+    {
+      "id": "f",
+      "from": "stack",
+      "to": "appv1",
+      "label": "Mismo stack"
+    },
+    {
+      "id": "g",
+      "from": "stack",
+      "to": "viejos",
+      "label": "Si se eligen",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "h",
+      "from": "appv1",
+      "to": "limpieza",
+      "label": "Éxito o error"
+    }
   ],
   "cards": [
-    { "dot": "cyan", "title": "Qué prueba cada recorrido", "items": ["Con business-access seleccionado, templates usa comandos WhatsApp firmados → Mongo → worker → dos textos preview sin red; kapso-replies consulta Última respuesta por el chat autorizado tras deduplicar entregas concurrentes.", "Sin business-access, templates y kapso-replies ejercitan el laboratorio HTTP preview sin empresa: catálogo, trabajos y consulta de respuesta. No habilitan rutas operativas en empresa.", "business-access: Entrar firmado → canje único y 429 → /auth/me → Uso y Ayuda en chat → Salir y logout web revocan.", "Verifica 404 de rutas operativas aun con cookie, denegación de los seis comandos sin grant y ausencia de efectos retroactivos tras un nuevo acceso.", "Fuentes: scripts/e2e/run.mjs; testing/e2e/business-access.mjs, preview-templates.mjs, kapso-replies.mjs y support/operator-chat.mjs. Esta vista describe cobertura; no acredita una ejecución E2E del producto."] },
-    { "dot": "amber", "title": "Cobertura conservadora", "items": ["Compartido o desconocido → todos; nightly/manual → todos.", "Solo documentación admitida o sin cambios → ningún E2E; --plan siempre evita Docker.", "Fuentes del árbol de trabajo local, incluidas modificaciones sin commit; no son evidencia de un commit publicado."] }
+    {
+      "dot": "cyan",
+      "title": "Cobertura conservadora",
+      "items": [
+        "Compartido, desconocido o el submodule backend → todos; nightly y manual → todos.",
+        "Solo documentación o sin cambios → ningún E2E; --plan nunca arranca Docker.",
+        "Datos sintéticos: no acredita proveedores reales ni un pago."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Lo que quedará obsoleto con el retiro",
+      "items": [
+        "business-access, templates (con empresa), kapso-replies (con empresa) y testing/e2e/support/operator-chat.mjs.",
+        "El paso de app-v1 que prepara un borrador por el chat de WhatsApp de la operadora.",
+        "Se reemplazan en el PR que retire el camino viejo; aquí solo se documentan."
+      ]
+    }
   ]
 }

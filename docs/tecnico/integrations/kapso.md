@@ -2,13 +2,15 @@
 
 > 🛠️ **Referencia técnica** · [Índice técnico](../README.md) · Explicación sin tecnicismos: [guía](../../guia/02-como-funciona.md#e-ya-cayó-cómo-se-confirma-el-dinero)
 
-Investigado el 2026-12-07 contra `https://docs.kapso.ai`. **[V]** verificado en docs, **[I]** inferido, **[—]** los docs no lo dicen.
+**Uso en En Corto.** WhatsApp es del paciente: el worker le manda las plantillas de cita y recordatorio y, dentro de la ventana de 24 h, los mensajes del flujo de cita; el api recibe sus respuestas y su `BAJA` por `POST /webhooks/kapso`. A la profesional solo le salen dos plantillas: el código de acceso (`KAPSO_TEMPLATE_OTP`, categoría *Authentication*) y, opcional, «¡Ya cayó!» (`KAPSO_TEMPLATE_YA_CAYO`). Ella trabaja en la app y el dashboard; lo que queda de la operadora escribiéndole al bot está en [En retiro](../deuda-arquitectura.md#en-retiro). Catálogo y variables en [prueba de plantillas](../prueba-plantillas.md); flujo en [WhatsApp del paciente](../flujos-whatsapp.md).
+
+Lo que sigue es la investigación del proveedor. Investigado el 2026-12-07 contra `https://docs.kapso.ai`. **[V]** verificado en docs, **[I]** inferido, **[—]** los docs no lo dicen.
 
 ## Decisiones
 
 - Demo 1:1: número **sandbox** compartido (incluido en todos los planes). **[V]** Requiere una sesión activada por el probador. Admite texto, interactivos y webhooks, pero **no** envío de plantillas, sincronización desde WhatsApp ni múltiples destinatarios. El paso con plantilla o varios pacientes del guion requiere un número de producción; la coexistencia queda como opción de producto. ([guía del sandbox](https://docs.kapso.ai/docs/how-to/whatsapp/use-sandbox-for-testing.md))
 - Servidor: SDK `@kapso/whatsapp-cloud-api`, no el MCP. El MCP (`https://api.kapso.ai/mcp`) es para operar el proyecto.
-- La [primera prueba de plantillas](../prueba-plantillas.md) usa el REST documentado en lugar del SDK para controlar que cada prueba haga un solo intento; solo el worker envía mensajes.
+- Los envíos usan el REST documentado en lugar del SDK para controlar que cada envío haga un solo intento; solo el worker envía mensajes ([prueba de plantillas](../prueba-plantillas.md)).
 - Webhook tipo `kapso`, payload v2, **sin buffering**.
 - Responder 200 en < 10 s y procesar el agente después (cola). Dedupe por `X-Idempotency-Key`.
 - Orden con pacientes en producción: plantilla de recordatorio (UTILITY, quick reply) → el paciente toca → se abre la ventana de 24 h → mensajes libres + cobro CoDi.
