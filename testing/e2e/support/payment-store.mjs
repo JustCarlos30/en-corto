@@ -74,16 +74,22 @@ try {
     "late create result cannot downgrade settled payment",
   );
   // «¡Ya cayó!» no se descarta (backend D7): el aviso se reclama y, sin
-  // outbox ni plantilla, queda `pending`. Un aviso pendiente nunca se
-  // entrega como texto libre a la operadora.
+  // outbox ni plantilla, queda `pending`. El backend anterior solo reintenta
+  // un aviso pendiente con una sesión activa de la operadora (aquí no hay:
+  // null); el del camino único lo reclama sin sesión, solo para cerrarlo.
   const notice = await store.notification(now);
   assert.equal(notice?.id, charge.id, "verified charge queues its notice");
   await store.finishNotification(notice.id, "pending");
-  assert.equal(
-    await store.pendingNotification(now),
-    null,
-    "no active grant: pending notice is not delivered",
-  );
+  const retry = await store.pendingNotification(now);
+  if (retry) {
+    assert.equal(retry.id, charge.id, "pending notice belongs to its charge");
+    await store.finishNotification(retry.id, "accepted");
+    assert.equal(
+      await store.pendingNotification(now),
+      null,
+      "closed notice is not claimed again",
+    );
+  }
   const evidence = {
     sha256: "xml",
     cdaSha256: "signed-content",
