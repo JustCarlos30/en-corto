@@ -103,20 +103,15 @@ async function runStack(stack, ids) {
     BUSINESS_SIGNUP: app ? "on" : "off",
     // Flujo de cita: aprobar ofrece la cita y el paciente elige cómo pagar.
     PATIENT_FLOW: app ? "on" : "off",
-    // WhatsApp solo del paciente (D16). El backend con el #27 ya no lee esta
-    // variable (es su único comportamiento); el anterior la necesita en
-    // `pointer` para comportarse igual. Ver docs/tecnico/e2e.md.
-    OPERATOR_WHATSAPP: app ? "pointer" : "",
     KAPSO_TEMPLATE_LANGUAGE: "es_MX",
     KAPSO_TEMPLATE_RECORDATORIO: "",
     KAPSO_TEMPLATE_CONFIRMACION: "",
-    // API v1 con secretos efímeros; sin plantilla OTP ni Expo (preview).
+    // API v1 con secretos efímeros; sin Expo (preview).
     API_V1: app ? "on" : "off",
     APP_OTP_SECRET: app ? randomBytes(32).toString("hex") : "",
     APP_RATE_SECRET: app ? randomBytes(32).toString("hex") : "",
     APP_EVENTS_POLL_MS: "200",
     APP_PUSH_POLL_MS: "200",
-    KAPSO_TEMPLATE_OTP: "",
     EXPO_ACCESS_TOKEN: "",
   };
   Object.assign(env, safe, { API_PORT: "0" });
