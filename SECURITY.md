@@ -21,7 +21,8 @@ Comandos locales desde la raíz:
 
 ```sh
 node --test scripts/cybops/impact.test.mjs
-pnpm e2e --flow business-access
+pnpm e2e --flow app-v1
+pnpm e2e --flow operator-pointer
 # Con MONGO_AUTH_TEST_URI en el entorno, apuntando solo a un Mongo de pruebas:
 pnpm --filter @encorto/adapter-mongo exec vitest run src/business-access.test.ts src/business-exchange-limit.test.ts
 ```
