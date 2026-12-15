@@ -44,6 +44,11 @@ services:
       BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
       BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
       BUSINESS_CHAT_PHONE: "${BUSINESS_CHAT_PHONE:-}"
+      # Cuentas propias y alta por /v1/signup (ADR 0017).
+      BUSINESS_SIGNUP: "${BUSINESS_SIGNUP:-off}"
+      # Solo backend anterior al retiro del WhatsApp de la operadora: `pointer`
+      # deja WhatsApp solo para pacientes (D16). El backend nuevo la ignora.
+      OPERATOR_WHATSAPP: "${OPERATOR_WHATSAPP:-}"
       AUTH_EXCHANGE_PER_PEER: "${AUTH_EXCHANGE_PER_PEER:-10}"
       AUTH_EXCHANGE_PER_BUSINESS: "${AUTH_EXCHANGE_PER_BUSINESS:-60}"
       # OAuth (ADR 0015): la API solo recibe la llave pública; nunca descifra.
@@ -112,6 +117,10 @@ services:
       PEY_BANK_ACCOUNT_ID: "${PEY_BANK_ACCOUNT_ID:-}"
       BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
       BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
+      BUSINESS_SIGNUP: "${BUSINESS_SIGNUP:-off}"
+      OPERATOR_WHATSAPP: "${OPERATOR_WHATSAPP:-}"
+      # Flujo de cita: aprobar ofrece la cita y el paciente elige cómo pagar.
+      PATIENT_FLOW: "${PATIENT_FLOW:-off}"
       KAPSO_TEMPLATE_LANGUAGE: "${KAPSO_TEMPLATE_LANGUAGE:-es_MX}"
       KAPSO_TEMPLATE_RECORDATORIO: "${KAPSO_TEMPLATE_RECORDATORIO:-}"
       KAPSO_TEMPLATE_CONFIRMACION: "${KAPSO_TEMPLATE_CONFIRMACION:-}"

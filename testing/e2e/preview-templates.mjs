@@ -2,16 +2,11 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { checkTemplates } from "./support/operator-chat.mjs";
 
-export async function runPreviewTemplates(chat) {
-  await checkTemplates(chat);
-  console.log(
-    "Plantillas: previews del catálogo y uso verificados por WhatsApp.",
-  );
-}
-
-// Ejecutar contra Compose ya arrancado. Este ensayo solo puede solicitar previews.
+// Laboratorio HTTP de plantillas (preview, sin empresa): el runner lo arranca
+// en su propio stack. Con empresa ya no hay vista previa por chat de la
+// operadora (WhatsApp es solo del paciente). Este ensayo solo puede solicitar
+// previews.
 async function runLabPreview() {
   const base = process.env.TEMPLATE_TEST_BASE_URL ?? "http://127.0.0.1:3000";
   async function request(path, status, options = {}) {

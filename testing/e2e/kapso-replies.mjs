@@ -2,15 +2,9 @@ import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkPatientReplies } from "./support/operator-chat.mjs";
 
-export async function runKapsoReplies(chat) {
-  await checkPatientReplies(chat);
-  console.log(
-    "Respuestas: paciente separado, deduplicación y consulta WhatsApp verificadas.",
-  );
-}
-
+// Laboratorio HTTP de respuestas (preview, sin empresa): el runner lo arranca
+// en su propio stack. Con empresa ya no hay consulta por chat de la operadora.
 // Ejecutar solo con el runner: dos entregas concurrentes del mismo mensaje de prueba.
 async function runLabReplies() {
   const {
