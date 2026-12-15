@@ -1,6 +1,6 @@
 # Documentación de En Corto
 
-> **En corto:** un equipo de agentes para profesionales independientes en México. La profesional platica con su equipo en la app o la web; el equipo propone citas, cobros con CoDi, recordatorios y mensajes; nada que toque a un paciente o a un cobro pasa sin su «sí». El paciente recibe todo por WhatsApp y paga con CoDi. Cuando el banco confirma, a ella le llega «¡Ya cayó!».
+> **En corto:** una nueva forma de cobrar con CoDi. En Corto le cobra a toda la agenda de una profesional, cita por cita: ella aprueba en su app, el paciente paga con CoDi desde su banco y el dinero va directo a la cuenta de ella. Solo cuando el banco confirma, la cita queda apartada y le llega «¡Ya cayó!». Un equipo de agentes hace el trabajo; nada sale sin su «sí».
 
 Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **dónde corre**, al final **qué falta**.
 
@@ -8,9 +8,9 @@ Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **
 
 | # | Página | Qué vas a entender |
 | --- | --- | --- |
-| 1 | [Qué es y para quién](producto/01-que-es.md) | El problema, la solución, las tres superficies |
+| 1 | [Qué es y para quién](producto/01-que-es.md) | Cobrar con CoDi a quien no tienes enfrente: el problema y la solución |
 | 2 | [El recorrido de una cita y un cobro](producto/02-recorrido.md) | Paso a paso, de la profesional y del paciente |
-| 3 | [El equipo](producto/03-equipo.md) | En Corto, La Agenda, El Recordatorio, Memoria, Quién es quién y El Banco |
+| 3 | [El equipo que cobra](producto/03-equipo.md) | La parte del cobro que hace cada uno: La Agenda, Quién es quién, En Corto, El Banco, El Recordatorio y Memoria |
 | 4 | [Qué pasa en cada superficie](producto/04-superficies.md) | App, web y WhatsApp, pantalla por pantalla |
 | 5 | [Lo que nunca hace](producto/05-confianza.md) | Confianza, seguridad y datos en lenguaje llano |
 | 6 | [Cómo sería como negocio](producto/06-negocio.md) | **Propuesta sin decidir** |
@@ -43,11 +43,13 @@ Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **
 | --- | --- |
 | [Estado (15 dic 2026)](estado/README.md) | Qué funciona y está probado, qué está en el código sin desplegar y qué está pendiente |
 | [Deuda](estado/deuda.md) | Deuda de este repo, lo retirado y enlaces a la deuda de cada repo |
-| [Hackatón](hackaton/README.md) | Criterios, dónde se demuestra cada uno y qué falta para calificar |
+| [Hackatón](hackaton/README.md) | La apuesta, cómo se usa la API de pey, criterios y qué falta para calificar |
+| [Texto de la entrega](hackaton/entrega.md) | La descripción de máximo 500 palabras |
 | [Guion de la demo](hackaton/demo.md) | Video de 3 minutos, preguntas de los jueces y glosario |
 
 ## Cómo escribir aquí
 
+- Primero el cobro con CoDi, luego el equipo. Mensaje, ejemplo y vocabulario: [marca](marca.md).
 - Español de México, frases cortas, sin superlativos.
 - Lo que no se pudo comprobar en el código dice **sin verificar**.
 - Una página por tema; si un tema ya tiene página, se edita esa.

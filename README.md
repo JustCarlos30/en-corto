@@ -1,57 +1,76 @@
 # En Corto
 
-**Un equipo de agentes para profesionales independientes en México.** Terapeutas, dentistas, nutriólogas: la profesional platica con su equipo desde la app o la web. El equipo lleva su agenda, recuerda, y le propone citas, cobros con CoDi, recordatorios y mensajes. Nada que toque a un paciente o a un cobro se hace sin su «sí». Sus pacientes no instalan nada: reciben todo por WhatsApp y pagan con CoDi. Cuando el banco confirma el pago, a ella le llega **«¡Ya cayó!»**.
+**Una nueva forma de cobrar con CoDi: En Corto le cobra a toda tu agenda y el pago aparta la cita.**
 
-## Para quién
+CoDi ya resuelve el cobro a quien tienes enfrente. En Corto cobra con CoDi a quienes **no** están enfrente: los pacientes de tu agenda. La profesional dice «sí» en su app; a cada paciente le llega su cobro CoDi y lo paga desde la app de su banco; el dinero va directo a la cuenta de ella. Solo cuando el banco confirma, la cita queda apartada y a ella le llega **«¡Ya cayó!»**.
 
-Para quien trabaja por su cuenta y cobra cita por cita, y hoy manda su CLABE a mano y le cree a una captura de «ya te pagué».
+> Hecho para el **Hackatón México** (pey + AI Builders México, cierre 15 dic 2026). Los cobros CoDi salen por la API de [pey](https://docs.pey.mx). Criterio por criterio: [hackatón](docs/hackaton/README.md).
 
-## Cómo funciona, en 5 pasos
+## El problema: cobrar a quien no tienes enfrente
+
+Mariana es nutrióloga. Hoy tiene 12 citas de $550. Mientras atiende a un paciente, los otros 11 siguen sin pagar. Hoy cobra así: manda su CLABE por WhatsApp, espera, recibe una captura de «ya te pagué» y abre su banco para ver si es cierto. Doce veces.
+
+*Mariana, sus pacientes y los montos son un ejemplo ficticio.*
+
+## Un cobro CoDi, de tu «sí» a «¡Ya cayó!»
 
 ```mermaid
 flowchart LR
-    accTitle: En Corto en cinco pasos
-    accDescr: La profesional pide, su equipo propone, ella aprueba, el paciente paga por WhatsApp con CoDi y, cuando el banco confirma, llega «¡Ya cayó!».
-    A["1 · Ella pide<br/>en la app o la web"] --> B["2 · Su equipo<br/>propone"] --> C["3 · Ella dice «sí»"] --> D["4 · El paciente paga<br/>con CoDi por WhatsApp"] --> E["5 · El banco confirma:<br/>«¡Ya cayó!»"]
+    accTitle: Un cobro CoDi con En Corto en cinco pasos
+    accDescr: La profesional pide cobrar su agenda, su equipo propone un cobro por cita, ella aprueba, cada paciente paga con CoDi desde su banco y, cuando el banco confirma, la cita queda apartada y a ella le llega «¡Ya cayó!».
+    A["1 · «Cobra mis<br/>citas de hoy»"] --> B["2 · Su equipo propone<br/>un cobro por cita"] --> C["3 · Ella dice «sí»"] --> D["4 · Cada paciente paga<br/>con CoDi en su banco"] --> E["5 · El banco confirma:<br/>cita apartada y «¡Ya cayó!»"]
 ```
 
-1. **Pide**, como le escribiría a una asistente: «cóbrales el anticipo a las citas de mañana».
-2. **Su equipo propone**: a quién, cuánto y cuándo. Queda **por aprobar**.
-3. **Ella dice «sí»** (o no). Sin su «sí» no sale nada.
-4. **El paciente recibe su cita y su cobro por WhatsApp** y paga con CoDi desde la app de su banco.
-5. **El banco confirma** y a ella le llega «¡Ya cayó!». Una captura de pantalla nunca cuenta.
+1. **Pide**, como le escribiría a una asistente: «cobra mis citas de hoy».
+2. **Su equipo propone** un cobro CoDi por cita: a quién, cuánto y cuándo. Queda **por aprobar**.
+3. **Ella dice «sí»** (o no). Sin su «sí» no sale ningún cobro.
+4. **El paciente paga con CoDi.** Por WhatsApp elige anticipo o total y cómo pagar: notificación a su celular o código QR. Paga desde la app de su banco, sin instalar nada. Si nunca ha usado CoDi, ahí mismo le enseñan a activarlo.
+5. **El banco confirma.** La cita queda apartada, el paciente recibe su comprobante y a ella le llega «¡Ya cayó!». El contador sube: «Van 11 de 12».
 
 Paso a paso, con el lado del paciente: [el recorrido](docs/producto/02-recorrido.md).
 
-## Tres superficies
+## Qué hace CoDi aquí
+
+| Con CoDi, En Corto… | Cómo |
+| --- | --- |
+| **Cobra la agenda** | Un cobro CoDi por cita, por notificación (push) o QR, creado con la API de pey |
+| **Aparta citas** | Anticipo o total: el pago que el banco confirma es lo que aparta la cita |
+| **Verifica contra el banco** | Aviso firmado de pey **y** consulta que confirma el mismo cobro como pagado. Una captura nunca cuenta |
+| **Recuerda solo a quien falta** | Nunca a quien ya pagó ni a quien no dio permiso |
+| **Suma gente a CoDi** | Le enseña a activarlo en su banco a quien nunca lo ha usado |
+| **No toca el dinero** | Va de la cuenta del paciente a la CLABE de la profesional. En Corto coordina, no guarda |
+
+Versión técnica: [el cobro, de la propuesta a «¡Ya cayó!»](docs/arquitectura/cobro.md) y [pey](docs/arquitectura/integraciones/pey.md).
+
+## El equipo que cobra
+
+El cobro lo trabaja un equipo con nombres propios, y cada uno aparece en el chat cuando le toca. **Quién es quién** averigua a qué paciente cobrarle. **La Agenda** lee las citas del día. **En Corto** (la nube) arma la propuesta y se la deja por aprobar. **El Recordatorio** le escribe solo a quien falta. **Memoria** guarda lo que ella le pide recordar. **El Banco** confirma los pagos; no es inteligencia artificial: solo cuenta lo que el banco confirma. Más: [el equipo](docs/producto/03-equipo.md).
+
+## Dónde vive
 
 | Quién | Dónde | Qué hace ahí |
 | --- | --- | --- |
-| La profesional | **App móvil** y **web** | Chat con su equipo, Feed, Finanzas, Conectores, Apariencia y «Creación de contenido» (próximamente). Entra con Google |
-| El paciente | **WhatsApp** | Su cita y su cobro, recordatorios, ayuda para activar CoDi, cambiar de horario, darse de baja |
-
-## Su equipo
-
-**En Corto** (la nube) platica con ella y arma la propuesta. **La Agenda** lleva las citas. **El Recordatorio** le escribe solo a quien no ha pagado. **Memoria** guarda lo que ella le pide recordar (y ella puede borrarlo). **Quién es quién** averigua de qué paciente habla. **El Banco** confirma los pagos; no es inteligencia artificial: solo cuenta lo que el banco confirma. Ella elige cómo habla su equipo con el **alma del equipo**. Más: [el equipo](docs/producto/03-equipo.md).
+| La profesional | **App móvil** y **web** | Pide, aprueba y ve caer cada pago. Entra con Google |
+| El paciente | **WhatsApp** y **la app de su banco** | Recibe su cita, paga con CoDi, pide cambio de horario o se da de baja |
 
 ## Lo que nunca hace
 
 - Cobrar o escribirle a un paciente sin el «sí» de la profesional.
+- Cobros en masa: cada cobro es de una cita que el paciente ya tiene, y solo a quien dio permiso.
 - Dar por pagado algo que el banco no confirmó.
-- Escribirle a un paciente que no dio permiso o escribió BAJA.
 - Guardar el dinero: va de la cuenta del paciente a la de ella.
 
 Más: [confianza y seguridad](docs/producto/05-confianza.md).
 
 ## Estado, sin maquillaje
 
-Todo está programado y probado con simuladores. **Todavía no hay un pago real verificado** con pey. El código nuevo (chat primero, entrar con Google, alma) está en `main` de cada repo, pero no hay evidencia de que esté desplegado en producción; la app no se ha probado en un teléfono y las notificaciones push requieren cuentas de Expo y Firebase sin configurar. Detalle fechado: [estado](docs/estado/README.md). Hackatón: [criterios y lo que falta](docs/hackaton/README.md).
+Todo está programado y probado con simuladores. **Todavía no hay un pago real verificado** con pey. El código nuevo (chat primero, entrar con Google, alma) está en `main` de cada repo, pero no hay evidencia de que esté desplegado en producción; la app no se ha probado en un teléfono y las notificaciones push requieren cuentas de Expo y Firebase sin configurar. Detalle fechado: [estado](docs/estado/README.md).
 
 ---
 
 ## Para quien construye
 
-**Toda la documentación:** [docs/](docs/README.md), en orden de guion. **Reglas para personas y agentes de código:** [AGENTS.md](AGENTS.md).
+**Toda la documentación:** [docs/](docs/README.md), en orden de guion. **Cómo se nombra y se cuenta En Corto:** [marca](docs/marca.md). **Reglas para personas y agentes de código:** [AGENTS.md](AGENTS.md).
 
 | Quiero ver… | Ir a |
 | --- | --- |

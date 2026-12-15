@@ -1,39 +1,41 @@
-# 3 · El equipo
+# 3 · El equipo que cobra
 
-> **En una frase:** la profesional le habla a un equipo con nombres propios; cada uno se encarga de una parte del trabajo y ninguno hace nada sin su «sí».
+> **En una frase:** el cobro CoDi lo trabaja un equipo con nombres propios; cada uno tiene una sola tarea, aparece en el chat cuando le toca y ninguno hace nada sin el «sí» de la profesional.
 
 ## Quién es quién
 
-| Personaje | Qué hace | Qué nunca hace |
+| Personaje | Su parte del cobro | Qué nunca hace |
 | --- | --- | --- |
-| **En Corto** (la nube) | Platica con ella, arma la propuesta y se la deja por aprobar | Cobrar o escribirle a un paciente sin su «sí» |
-| **La Agenda** | Lee sus citas; si ella aprueba, crea o mueve citas | Crear o mover una cita sin su aprobación |
-| **El Recordatorio** | Le escribe solo a quien todavía no paga | Escribirle a quien no dio permiso |
+| **La Agenda** | Lee las citas del día: de ahí sale a quién hay que cobrarle. Si ella aprueba, crea o mueve citas | Crear o mover una cita sin su aprobación |
+| **Quién es quién** | Averigua de qué paciente se trata y a qué celular va el cobro. Si hay dos Luis, pregunta cuál | Adivinar a quién cobrarle |
+| **En Corto** (la nube) | Platica con ella, arma la propuesta de cobros y se la deja por aprobar | Cobrar o escribirle a un paciente sin su «sí» |
+| **El Banco** | Confirma cada pago con el banco. **No es inteligencia artificial**: solo cuenta lo que el banco confirma | Dar por pagado un cobro por una captura o un «ya pagué» |
+| **El Recordatorio** | Le escribe solo a quien todavía no paga | Escribirle a quien ya pagó o a quien no dio permiso |
 | **Memoria** | Guarda lo que ella le pide recordar («el anticipo siempre es de $200») | Guardar algo que ella no aprobó |
-| **Quién es quién** | Averigua de qué paciente habla. Si hay dos Luis, pregunta cuál | Adivinar a quién cobrarle |
-| **El Banco** | Confirma los pagos con el banco. **No es inteligencia artificial**: solo cuenta lo que el banco confirma | Dar por pagado un cobro por una captura o un «ya pagué» |
 
 Los textos salen de la tabla del equipo en la app y en la web (`src/lib/agents.ts` de cada cliente). Las dos versiones dicen lo mismo con palabras un poco distintas.
 
-## Cómo trabajan juntos
+## Cómo trabajan un cobro
 
 ```mermaid
 flowchart LR
-    accTitle: Cómo trabaja el equipo
-    accDescr: La profesional pide; En Corto arma la propuesta con ayuda de Quién es quién, La Agenda y Memoria; ella aprueba; se ejecuta; El Banco confirma el pago y avisa «¡Ya cayó!».
-    P["👩‍⚕️ Ella pide"] --> N["En Corto<br/>arma la propuesta"]
-    Q["Quién es quién"] -.-> N
+    accTitle: Cómo trabaja el equipo un cobro
+    accDescr: La profesional pide cobrar; En Corto arma la propuesta con ayuda de La Agenda, Quién es quién y Memoria; ella aprueba; sale el cobro CoDi; El Banco espera la confirmación y avisa «¡Ya cayó!»; El Recordatorio le escribe solo a quien falta.
+    P["👩‍⚕️ «Cobra mis<br/>citas de hoy»"] --> N["En Corto<br/>arma la propuesta"]
     A["La Agenda"] -.-> N
+    Q["Quién es quién"] -.-> N
     Me["Memoria"] -.-> N
     N --> S{"¿Ella dice sí?"}
-    S -->|Sí| X["Se hace: cobro, cita,<br/>recordatorio o mensaje"]
+    S -->|Sí| X["Sale el cobro CoDi<br/>de cada cita"]
     S -->|No| F["No pasa nada"]
     X --> B["El Banco<br/>espera la confirmación"]
-    B --> Y["«¡Ya cayó!»"]
+    B -->|Pagó| Y["«¡Ya cayó!»<br/>cita apartada"]
+    B -->|Falta| R["El Recordatorio<br/>(con su «sí»)"]
 ```
 
 ## Lo que ella ve y controla
 
+- **Quién hizo qué:** cada paso de una propuesta va firmado por el personaje que le toca. Se ve cómo se arma el cobro, no solo el resultado.
 - **Por aprobar:** lo que su equipo le propone y espera su «sí».
 - **Lo que ha hecho tu equipo:** el historial de lo que se hizo.
 - **Memoria visible y borrable:** en Ajustes ve todo lo que su equipo recuerda y puede **olvidar** cualquier dato.
