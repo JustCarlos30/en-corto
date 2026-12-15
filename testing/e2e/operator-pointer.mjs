@@ -62,11 +62,12 @@ export async function runOperatorPointer(env, readPrivate) {
     first.id,
     "Una sola respuesta por ventana",
   );
-  // «Entrar» por WhatsApp no abre sesión web ni de la app.
+  // «Entrar» por WhatsApp no abre sesión: la sesión web por cookie ya no
+  // existe (su ruta da 404) y la de la app sigue pidiendo token.
   const me = await fetch(new URL("/auth/me", base), {
     signal: AbortSignal.timeout(5000),
   });
-  assert.equal(me.status, 401, "Entrar no abre sesión web");
+  assert.equal(me.status, 404, "La sesión web por cookie ya no existe");
   await me.body?.cancel();
   await call("me sin token", "/me", 401);
   console.log(

@@ -43,12 +43,10 @@ services:
       PEY_BANK_ACCOUNT_ID: "${PEY_BANK_ACCOUNT_ID:-}"
       BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
       BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
-      BUSINESS_CHAT_PHONE: "${BUSINESS_CHAT_PHONE:-}"
       # Cuentas propias y alta por /v1/signup (ADR 0017).
       BUSINESS_SIGNUP: "${BUSINESS_SIGNUP:-off}"
       # Solo backend anterior al retiro del WhatsApp de la operadora: `pointer`
       # deja WhatsApp solo para pacientes (D16). El backend nuevo la ignora.
-      OPERATOR_WHATSAPP: "${OPERATOR_WHATSAPP:-}"
       AUTH_EXCHANGE_PER_PEER: "${AUTH_EXCHANGE_PER_PEER:-10}"
       AUTH_EXCHANGE_PER_BUSINESS: "${AUTH_EXCHANGE_PER_BUSINESS:-60}"
       # OAuth (ADR 0015): la API solo recibe la llave pública; nunca descifra.
@@ -61,7 +59,6 @@ services:
       APP_RATE_SECRET: "${APP_RATE_SECRET:-}"
       API_CORS_ORIGINS: "${API_CORS_ORIGINS:-}"
       APP_EVENTS_POLL_MS: "${APP_EVENTS_POLL_MS:-1000}"
-      KAPSO_TEMPLATE_OTP: "${KAPSO_TEMPLATE_OTP:-}"
       TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-0}"
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
@@ -97,7 +94,6 @@ services:
       PEY_API_KEY: "${PEY_API_KEY:-}"
       LLM_API_KEY: "${LLM_API_KEY:-}"
       LLM_MODEL: "${LLM_MODEL:-}"
-      LLM_AUDIO_MODEL: "${LLM_AUDIO_MODEL:-}"
       OAUTH_GOOGLE_CLIENT_ID: "${OAUTH_GOOGLE_CLIENT_ID:-}"
       OAUTH_GOOGLE_CLIENT_SECRET: "${OAUTH_GOOGLE_CLIENT_SECRET:-}"
       OAUTH_TOKEN_PUBLIC_KEY: "${OAUTH_TOKEN_PUBLIC_KEY:-}"
@@ -118,7 +114,6 @@ services:
       BUSINESS_OPERATOR_PHONES: "${BUSINESS_OPERATOR_PHONES:-}"
       BUSINESS_PUBLIC_ORIGIN: "${BUSINESS_PUBLIC_ORIGIN:-}"
       BUSINESS_SIGNUP: "${BUSINESS_SIGNUP:-off}"
-      OPERATOR_WHATSAPP: "${OPERATOR_WHATSAPP:-}"
       # Flujo de cita: aprobar ofrece la cita y el paciente elige cómo pagar.
       PATIENT_FLOW: "${PATIENT_FLOW:-off}"
       KAPSO_TEMPLATE_LANGUAGE: "${KAPSO_TEMPLATE_LANGUAGE:-es_MX}"
@@ -129,7 +124,6 @@ services:
       APP_OTP_SECRET: "${APP_OTP_SECRET:-}"
       APP_PUSH_POLL_MS: "${APP_PUSH_POLL_MS:-2000}"
       EXPO_ACCESS_TOKEN: "${EXPO_ACCESS_TOKEN:-}"
-      KAPSO_TEMPLATE_OTP: "${KAPSO_TEMPLATE_OTP:-}"
     depends_on:
       mongo:
         condition: service_healthy
