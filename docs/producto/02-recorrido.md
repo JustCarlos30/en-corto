@@ -1,6 +1,6 @@
 # 2 · El recorrido de una cita y un cobro
 
-> **En una frase:** la profesional pide, su equipo propone, ella aprueba, el paciente paga por WhatsApp con CoDi y, cuando el banco confirma, a ella le llega «¡Ya cayó!».
+> **En una frase:** la profesional pide cobrar, su equipo propone un cobro CoDi por cita, ella aprueba, el paciente paga desde la app de su banco y, cuando el banco confirma, la cita queda apartada y a ella le llega «¡Ya cayó!».
 
 *Mariana (nutrióloga), Valeria (paciente), los montos y los horarios son ejemplos ficticios.*
 
@@ -22,7 +22,7 @@ sequenceDiagram
     E->>V: Cobro CoDi a su celular
     V->>B: Paga desde la app de su banco
     B-->>E: Pago confirmado
-    E-->>M: «¡Ya cayó!» · Van 3 de 8
+    E-->>M: «¡Ya cayó!» · Van 3 de 12
     E-->>V: Pago recibido, tu cita quedó apartada
 ```
 
@@ -30,10 +30,10 @@ sequenceDiagram
 
 ### Lo que hace la profesional
 
-1. **Pide.** En el chat escribe como habla: «cóbrales a los de mañana», «¿quién me debe?». También hay formularios (cobrar, nueva cita, recordatorio, mensaje).
+1. **Pide.** En el chat escribe como habla: «cobra mis citas de hoy», «¿quién me debe?». También hay formularios (cobrar, nueva cita, recordatorio, mensaje).
 2. **Revisa la propuesta.** Su equipo busca a la paciente, mira la agenda y lo que le pidió recordar. Le deja una propuesta **por aprobar** con todos los datos.
 3. **Dice «sí» o «no».** Puede aprobar todo, solo algunos pasos o rechazar. Si no decide, la propuesta vence sola.
-4. **Ve el avance en vivo.** Cada cobro tiene su estado. Cuando el banco confirma, le llega «¡Ya cayó!» y el contador sube: «Van 3 de 8».
+4. **Ve el avance en vivo.** Cada cobro tiene su estado. Cuando el banco confirma, le llega «¡Ya cayó!» y el contador sube: «Van 3 de 12».
 
 ### Lo que vive el paciente (WhatsApp)
 

@@ -4,7 +4,7 @@ Briefing para agentes de código y personas que llegan a este repo. Es la **úni
 
 ## Qué es En Corto
 
-Un equipo de agentes para profesionales independientes en México. La profesional platica con su equipo en la **app móvil** o la **web**; el equipo propone citas, cobros con CoDi, recordatorios y mensajes; nada que toque a un paciente o a un cobro se ejecuta sin su «sí». El paciente usa solo **WhatsApp** y paga con **CoDi**. Cuando el banco confirma, a ella le llega «¡Ya cayó!». Producto en detalle: [docs/](docs/README.md). Estado real: [docs/estado/README.md](docs/estado/README.md).
+Una nueva forma de cobrar con **CoDi**: le cobra a toda la agenda de una profesional independiente, cita por cita, y el pago aparta la cita. Ella pide y aprueba en la **app móvil** o la **web**; un equipo de agentes arma cada cobro y nada que toque a un paciente o a un cobro se ejecuta sin su «sí». El paciente usa solo **WhatsApp** y paga con CoDi desde la app de su banco; el dinero va directo a la cuenta de ella. Solo cuando el banco confirma, a ella le llega «¡Ya cayó!». Al escribir cualquier texto, primero el cobro y luego el equipo: [docs/marca.md](docs/marca.md). Producto en detalle: [docs/](docs/README.md). Estado real: [docs/estado/README.md](docs/estado/README.md).
 
 ## Mapa de repos
 

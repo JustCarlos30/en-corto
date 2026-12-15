@@ -1,22 +1,26 @@
 # Guion de la demo
 
-> **En una frase:** en 3 minutos, Mariana le pide a su equipo que cobre, aprueba la propuesta, su paciente paga con CoDi por WhatsApp y le llega «¡Ya cayó!» solo cuando el banco confirma.
+> **En una frase:** en 3 minutos se ve un cobro CoDi completo: Mariana pide cobrar su agenda, aprueba, su paciente paga desde su banco y, solo cuando el banco confirma, la cita queda apartada y llega «¡Ya cayó!».
 
 *Mariana, sus pacientes y los montos son ficticios.*
 
-> **Antes de grabar:** no hay evidencia de que el código nuevo esté desplegado en producción ni de un pago real ([estado](../estado/README.md)). Si se graba con el **simulador** de la web o el **modo demo** de la app, se dice en pantalla. Nunca se presenta un pago simulado como real.
+> **Antes de grabar:** las reglas piden el flujo completo de un cobro CoDi generado por el proyecto, del mensaje de cobro a la reacción al resultado. No hay evidencia de que el código nuevo esté desplegado en producción ni de un pago real ([estado](../estado/README.md)). Si algo se graba con el **simulador** de la web o el **modo demo** de la app, se dice en pantalla. Nunca se presenta un pago simulado como real.
 
 ## Guion (3 minutos)
 
+Empieza por el resultado y luego rebobina. El cobro CoDi ocupa el centro del video; el equipo se ve trabajando, no se explica.
+
 | Tiempo | Qué se ve | Qué se dice |
 | --- | --- | --- |
-| 0:00–0:20 | Un chat lleno de «ya te pagué» y capturas | «Mariana cobra sus consultas a mano: manda su CLABE y le cree a una captura.» |
-| 0:20–0:40 | Web o app: «Entrar con Google» → el **Chat** con su equipo | «Con En Corto, Mariana le habla a su equipo como a una asistente.» |
-| 0:40–1:05 | Escribe «Cobra mis citas de hoy». Aparece la propuesta en el chat, firmada por En Corto; toca **Aprobar todo** | «Su equipo propone. Nada que toque a un paciente o a un cobro sale sin su sí.» |
-| 1:05–1:45 | Teléfono del paciente en WhatsApp: cita → anticipo → «¿tienes CoDi?» → notificación → paga en su banco | «El paciente no instala nada: elige botones y paga desde su banco con CoDi.» |
-| 1:45–2:15 | En la app de Mariana, **«¡Ya cayó!»** y «Van 4 de 12» en Finanzas | «Solo llega cuando pey avisa con firma **y** confirmamos que está pagado. Una captura nunca cuenta.» |
-| 2:15–2:35 | El paciente toca «Necesito cambiar»; a Mariana le llega «Mover cita» por aprobar | «Reagendar también pasa por ella.» |
-| 2:35–3:00 | El equipo (En Corto, La Agenda, El Recordatorio, Memoria, Quién es quién, El Banco) y el alma | «Su equipo propone, ella aprueba, el banco confirma. **En Corto.**» |
+| 0:00–0:15 | Mariana atiende a un paciente. En su celular aparece **«¡Ya cayó!»** y «Van 3 de 12» | «Mariana está en consulta. Sus otras citas se están cobrando con CoDi, y el banco ya confirmó tres.» |
+| 0:15–0:30 | Rebobina: un chat lleno de «ya te pagué» y capturas | «Antes cobraba así: mandaba su CLABE y le creía a una captura. CoDi ya cobra a quien tienes enfrente. En Corto cobra a quienes no.» |
+| 0:30–1:00 | App: escribe «Cobra mis citas de hoy». La propuesta aparece en el chat; cada paso lo firma quien lo hizo (La Agenda, Quién es quién, En Corto). Toca **Aprobar todo** | «Su equipo arma un cobro CoDi por cita. Nada sale sin su sí.» |
+| 1:00–1:45 | Teléfono del paciente: cita en WhatsApp → anticipo o total → notificación CoDi → paga en la app de su banco | «El paciente no instala nada: elige y paga con CoDi desde su banco. El dinero va directo a la cuenta de Mariana.» |
+| 1:45–2:15 | App de Mariana: **«¡Ya cayó!»**, la cita pasa a apartada, el contador sube. Luego llega una captura de «ya pagué» de otro paciente y no cambia nada | «Solo cuenta cuando pey avisa con firma **y** confirmamos que está pagado. Una captura nunca cuenta.» |
+| 2:15–2:40 | La propuesta de recordatorio: solo los que faltan. Mariana aprueba | «El Recordatorio le escribe solo a quien falta. Nunca a quien ya pagó.» |
+| 2:40–3:00 | Finanzas: «Van 11 de 12». Cierre con el equipo en pantalla | «Una agenda completa cobrada con CoDi. El pago apartó cada cita. **En Corto.**» |
+
+Los números del cierre son los de la corrida real: si cayeron 2 de 3, se dice «2 de 3».
 
 ## Checklist
 
@@ -37,6 +41,15 @@
 Sirven para ensayar, **no** como prueba de un pago real.
 
 ## Preguntas que pueden hacer los jueces
+
+**¿Qué tiene de nuevo, si CoDi ya existe?**
+CoDi se usa para cobrar a quien está enfrente. En Corto lo usa para cobrar una agenda completa, a distancia y cita por cita, y hace que el pago confirmado aparte la cita.
+
+**¿No es un cobro masivo?**
+No. Cada cobro es de una cita que el paciente ya tiene, sale solo con el «sí» de la profesional y solo a quien dio permiso. Si el paciente escribe BAJA, no recibe nada más.
+
+**¿Quién recibe el dinero?**
+La profesional, en su CLABE. En Corto no guarda ni procesa el dinero.
 
 **¿Qué pasa si el paciente manda una captura falsa?**
 No cuenta. Solo cuenta el aviso firmado de pey más nuestra consulta que lo confirma como pagado.
