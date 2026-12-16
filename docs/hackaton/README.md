@@ -26,10 +26,10 @@ Detalle: [el cobro](../arquitectura/cobro.md) y [pey](../arquitectura/integracio
 
 | Criterio | Peso | Con qué responde En Corto | Estado |
 | --- | --- | --- | --- |
-| **Integración CoDi/pey** | 30 % | CoDi es todo el producto: registro de la cuenta, cobro por push y por QR, aviso firmado y consulta `PAID`. El pago mueve algo: aparta la cita | Programado y probado con simuladores. **Falta el primer pago real** en producción |
+| **Integración CoDi/pey** | 30 % | CoDi es todo el producto: registro de la cuenta, cobro por push y por QR, aviso firmado y consulta `PAID`. El pago mueve algo: aparta la cita | En producción y probado con simuladores. **Sin registro de un pago real verificado** |
 | **Impacto** | 25 % | Quien cobra por cita deja de mandar su CLABE y de creerle a una captura. Cada paciente que paga, y cada uno al que se le enseña a activarlo, es una persona más usando CoDi | Sin piloto ni métricas reales |
-| **Ejecución** | 15 % | App, web y WhatsApp sobre una API; E2E en cada PR; el proceso que atiende la app no puede escribir cobros; despliegue con aprobación: [arquitectura](../arquitectura/README.md), [infraestructura](../infraestructura/README.md) | Código en `main`; despliegue sin verificar ([estado](../estado/README.md)) |
-| **Experiencia** | 15 % | Ella escribe una frase y aprueba; el paciente toca botones y paga en su banco, sin instalar nada: [recorrido](../producto/02-recorrido.md), [superficies](../producto/04-superficies.md) | App sin probar en un teléfono |
+| **Ejecución** | 15 % | App, web y WhatsApp sobre una API; E2E en cada PR; el proceso que atiende la app no puede escribir cobros; despliegue con aprobación: [arquitectura](../arquitectura/README.md), [infraestructura](../infraestructura/README.md) | En producción: API y web en `https://api.en-corto.com`, app Android 1.0.0 en Releases ([estado](../estado/README.md)) |
+| **Experiencia** | 15 % | Ella escribe una frase y aprueba; el paciente toca botones y paga en su banco, sin instalar nada: [recorrido](../producto/02-recorrido.md), [superficies](../producto/04-superficies.md) | Web y APK públicas; push de la app sin verificar |
 | **Originalidad** | 15 % | Cobrar con CoDi a una agenda completa, no a una persona; un equipo que se ve trabajar y nunca ejecuta solo; doble verificación antes de «¡Ya cayó!»: [el equipo](../producto/03-equipo.md), [confianza](../producto/05-confianza.md) | — |
 
 ## Dentro de las reglas
@@ -45,7 +45,7 @@ Detalle: [el cobro](../arquitectura/cobro.md) y [pey](../arquitectura/integracio
 | # | Pieza | Límite | Estado |
 | --- | --- | --- | --- |
 | 1 | Nombre y descripción que explica el uso de la API de pey | 500 palabras | Texto en [entrega](entrega.md) |
-| 2 | Demo pública, sin invitación (credenciales de prueba si pide entrar) | — | Pendiente |
+| 2 | Demo pública, sin invitación (credenciales de prueba si pide entrar) | — | Web en `https://api.en-corto.com/app/` y [APK de Android](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk); se entra con cualquier cuenta de Google |
 | 3 | Video con un cobro CoDi completo, del mensaje de cobro a la reacción del proyecto | 3 minutos | Guion en [demo](demo.md) |
 | 4 | Declaración de componentes previos y de terceros | — | Pendiente |
 | 5 | Instrucciones de prueba | 1,000 palabras | Pendiente |
@@ -55,9 +55,9 @@ Una entrega incompleta, o con demo o video que no funcionan al cierre, cuenta co
 
 ## Lo que falta para calificar
 
-1. **Un pago real verificado con pey en producción.** Es el 30 % y el mínimo de las reglas. Requiere la cuenta CoDi productiva, el backend nuevo desplegado con la API v1 encendida y un cobro pequeño consentido.
-2. **Demo pública.** La web desplegada con el código de `main` (entrar con Google, chat primero).
-3. **Video de máximo 3 minutos** con ese cobro real.
+1. **Un pago real verificado con pey en producción.** Es el 30 % y el mínimo de las reglas. El backend con la API v1 ya está en producción; falta un cobro pequeño consentido que llegue a «¡Ya cayó!» y dejar evidencia.
+2. **Video de máximo 3 minutos** con ese cobro real.
+3. **Declaración de componentes e instrucciones de prueba** (piezas 4 y 5).
 
 Si el pago real no se logra antes del cierre, el video lo dice y muestra el flujo que sí funciona. No se presenta un pago simulado como real.
 

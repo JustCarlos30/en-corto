@@ -1,8 +1,37 @@
 # Estado del proyecto
 
-> **Revisado el 15 de diciembre de 2026** contra `main` de cada repo (backend en `48b5bb2`, dashboard en `d00fa7b`, mobile en `b88f1ae`, infra en `583373c`, landing en `1603905`) y los PR abiertos. Lo que no se pudo comprobar desde el código dice **sin verificar**.
+> **Revisado el 15 de diciembre de 2026 (noche)** contra `main` de cada repo (backend en `55647ac`, dashboard en `4543871`, mobile en `46c8985`, infra en `801fa45`, landing en `f0c0d08`). Lo que se sabe de producción y no se ve en el código lo reporta el equipo y está marcado así. Lo que no se pudo comprobar dice **sin verificar**.
 
-**En corto:** el producto está programado y probado con simuladores. **Todavía no hay un pago real verificado con pey.** El código nuevo (chat primero, entrar con Google, alma del equipo) está en `main`, pero no hay evidencia en los repos de que esté desplegado en producción.
+**En corto:** En Corto está en producción. La profesional entra con Google a la web (`https://api.en-corto.com/app/`) o a la app de Android ([descarga](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk)); el paciente recibe las plantillas de WhatsApp aprobadas por Meta. **No hay registro en los repos de un pago real verificado con pey** (sin verificar).
+
+## Dónde está
+
+| Qué | Dónde |
+| --- | --- |
+| Sitio público | `https://en-corto.com`, con «Descarga la app» y «Entra al panel» |
+| Web de la profesional (panel) | `https://api.en-corto.com/app/`. La URL vieja de CloudFront ya no sirve para entrar |
+| API v1 y webhooks | `https://api.en-corto.com` |
+| App Android 1.0.0 (versionCode 1) | [Releases de en-corto-mobile](https://github.com/JustCarlos30/en-corto-mobile/releases/latest), archivo `en-corto.apk` (tag `app-1.0.0`). Se compiló en local y apunta a `https://api.en-corto.com`. No hay versión de iOS |
+
+## En producción (reportado por el equipo, 15 dic 2026)
+
+| Qué | Detalle |
+| --- | --- |
+| Entrar con Google | Cualquier cuenta de Google. En la web, «Entrar con correo» solo aparece si hay usuarios de prueba configurados (D23 del backend) |
+| API v1 | Encendida: la web y la app trabajan sobre ella |
+| Plantillas de WhatsApp | Aprobadas por Meta y configuradas (es_MX, Utilidad): `confirmacion_cita`, `cita_apartado`, `recordatorio_cita`, `recordatorio_confirmacion` y `pago_confirmado`. Tabla en [WhatsApp del paciente](../arquitectura/paciente-whatsapp.md#plantillas-o-ventana-de-24-h) |
+| Cuenta de cobro | `BANK_ROUTING=on`: el cobro va a la CLABE propia ya activa y, si no hay, a la de la plataforma. El modo `required` existe en el código pero no está encendido |
+| Palabras por giro | La app y la web dicen paciente y consulta, cliente y cita, o alumno y clase según el giro del negocio; la landing dice cliente y cita para todos |
+
+## Integrado hoy en el backend
+
+| PR | Decisión | Qué cambia |
+| --- | --- | --- |
+| #44 | D32 | Corregir una cita en el chat cancela el cobro que dejó vivo el plan corregido (mismo paciente, sin nada creado en pey) |
+| #44 | D33 | Si pey rechaza el push CoDi, al paciente se le ofrece QR u otro número en el mismo cobro |
+| #44 | D34 | «¡Ya cayó!» por la plantilla `pago_confirmado` con 4 variables: alias, importe y cuántos de los cobros de hoy van pagados («van X de N») |
+| #46 | — | `BANK_ROUTING=required`: sin CLABE propia activa no se cobra y el paciente solo confirma asistencia. Producción corre `on` |
+| #47 | D35 | Plantilla de invitación por día: cita de hoy → `confirmacion_cita`; otro día → `cita_apartado`. El aviso de cita sin confirmar espera 30 min después de la invitación y no le escribe a quien ya contestó |
 
 ## Funciona y está probado
 
@@ -17,30 +46,22 @@ Probado con simuladores y pruebas automáticas, sin proveedores reales.
 | El api no puede escribir cobros ni borrar nada | Prueba de contrato `contracts/atlas-roles.test.mjs` |
 | App y web con datos de ejemplo | Modo demo de la app y simulador de la web, sin servidor |
 
-## Está en el código, sin desplegar o sin probar en real
+## Sin verificar o pendiente en real
 
-| Qué | Dónde está | Qué falta |
-| --- | --- | --- |
-| Entrar con Google (web y app) | backend, dashboard y mobile en `main` | Probarlo contra Google real en producción (sin verificar). El E2E todavía entra con el código de `preview` |
-| Chat primero (Chat, Feed, Finanzas, Conectores, Apariencia) | dashboard y mobile en `main` | Desplegar el dashboard; la app no tiene release automático |
-| Alma del equipo (`/v1/soul`) | backend, dashboard y mobile en `main` | Desplegar |
-| La API v1 en producción | backend `main`; interruptor `API_V1` (apagado por omisión) | Según `docs/deuda.md` del backend, producción la tiene apagada. El valor real vive fuera del repo (**sin verificar**) |
-| Backend desplegado | Release automático al integrar a `main` | Infra aplica runtime solo con aprobación: el backend en producción puede ir atrás de `main` (**sin verificar**) |
-| App móvil en un teléfono | mobile `main` | **No se ha probado en un teléfono.** No hay build de EAS en CI |
-| Notificaciones push | mobile y worker | Requieren cuenta de Expo, proyecto de Firebase y, para iOS, Apple Developer: **sin configurar** |
-| Cobro CoDi real con pey | backend | Cuenta productiva y un primer pago real verificado |
-| Google Calendar | backend, clientes | Primera conexión real (sin verificar) |
+| Qué | Qué falta |
+| --- | --- |
+| Cobro CoDi real con pey | Un primer pago real verificado de punta a punta, con evidencia (sin verificar) |
+| Notificaciones push | La APK 1.0.0 se compiló sin EAS; el push necesita `extra.eas.projectId`, Firebase y el token de Expo en el worker ([push](https://github.com/JustCarlos30/en-corto-mobile/blob/main/docs/push.md)). Sin verificar en un teléfono |
+| Firma de la APK | Va firmada con la llave de depuración de la plantilla de Expo; una llave propia es pendiente |
+| Google Calendar | Primera conexión real (sin verificar) |
+| E2E de entrar con Google | El E2E entra con el código de `preview`; no hay recorrido que simule Google |
 
 ## Pendiente
 
-1. **Primer pago real verificado** con pey, de punta a punta.
-2. **Integrar el PR de limpieza del backend** (#30): quita el envío del código por WhatsApp, el CEP por WhatsApp y la sesión por cookie. Hay que desplegarlo junto con el dashboard sin modo cookie y ajustar el E2E `operator-pointer` del padre (espera 401 en `/auth/me`, que pasará a 404).
-3. **Subir los punteros de submódulos** de este repo: backend va 2 commits atrás de `main` (sin entrar con Google), dashboard 5 y mobile 9.
-4. **Desplegar** backend, dashboard y la API v1 en producción, con los pasos a mano de [infraestructura](../infraestructura/README.md#pasos-a-mano).
-5. **Configurar Expo y Firebase** y probar la app en un teléfono.
-6. **Demo pública y video** de máximo 3 minutos para el hackatón ([hackatón](../hackaton/README.md)).
-7. Quitar en infra los permisos y variables que el backend ya no usa (lista en `docs/deuda.md` del backend).
-8. Regenerar las vistas de Archify desactualizadas ([lista](../archify/README.md#vistas-desactualizadas)).
+1. **Primer pago real verificado** con pey, de punta a punta, y el video del hackatón con ese cobro ([hackatón](../hackaton/README.md)).
+2. **Push en la app**: proyecto de EAS, Firebase y una APK nueva (cómo publicarla: README de [en-corto-mobile](https://github.com/JustCarlos30/en-corto-mobile)).
+3. Quitar en infra los permisos y variables que el backend ya no usa (lista en `docs/deuda.md` del backend).
+4. Regenerar las vistas de Archify desactualizadas ([lista](../archify/README.md#vistas-desactualizadas)).
 
 ## Deuda por repo
 

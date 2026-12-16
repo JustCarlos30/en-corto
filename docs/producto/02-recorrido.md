@@ -17,8 +17,8 @@ sequenceDiagram
     M->>E: «Cóbrale a Valeria el anticipo de su cita del jueves»
     E-->>M: Propuesta por aprobar: $200 · jueves 17:00
     M->>E: Aprobar
-    E->>V: Tu cita es el jueves 17:00. ¿Pagas ahora?
-    V->>E: Pagar ahora · por notificación
+    E->>V: Tu cita es el jueves 17:00. ¿Confirmas?
+    V->>E: Sí, confirmo · por notificación
     E->>V: Cobro CoDi a su celular
     V->>B: Paga desde la app de su banco
     B-->>E: Pago confirmado
@@ -37,7 +37,7 @@ sequenceDiagram
 
 ### Lo que vive el paciente (WhatsApp)
 
-1. Le llega su cita con dos botones: **Pagar ahora** o **Necesito cambiar**.
+1. Le llega su cita con dos botones: **Sí, confirmo** o **Necesito cambiar**. Si la cita es hoy, el mensaje dice la hora; si es otro día, la fecha y el monto.
 2. Si hay anticipo, elige **anticipo** o **total**.
 3. Si no tiene CoDi, le explican cómo activarlo en su banco. Es una sola vez.
 4. Elige cómo pagar: **notificación a su celular** o **código QR**.

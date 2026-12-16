@@ -53,8 +53,8 @@ flowchart TB
 
 | Pieza | Qué hace | Qué **no** puede hacer |
 | --- | --- | --- |
-| **App móvil** | Cliente de la API v1 para la profesional. Guarda la llave de renovación en el almacenamiento seguro del teléfono. | Tener reglas de negocio |
-| **Web (dashboard)** | Lo mismo en el navegador, servida en `/app/` del mismo origen que la API. | Tener reglas de negocio |
+| **App móvil** | Cliente de la API v1 para la profesional. Guarda la llave de renovación en el almacenamiento seguro del teléfono. Android: APK en [Releases](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk). | Tener reglas de negocio |
+| **Web (dashboard)** | Lo mismo en el navegador, servida en `/app/` del mismo origen que la API (en producción, `https://api.en-corto.com/app/`). Las dos usan las palabras del giro del negocio (paciente, cliente o alumno). | Tener reglas de negocio |
 | **api** | Recibe `/v1/*` (con token), `/v1/events` (eventos en vivo, SSE), `/login/*` (Google), `/webhooks/kapso` y `/webhooks/pey` (verifica firmas). Guarda y encola. | Escribir cobros (`payment_charges`), mandar WhatsApp, crear cobros en pey, llamar al modelo |
 | **worker** | Ejecuta pasos aprobados, crea cobros en pey, manda WhatsApp por Kapso, concilia pagos, manda push por Expo, llama a Claude y a Google Calendar (MCP con lista fija de herramientas). | Ejecutar algo que no esté aprobado |
 | **MongoDB** | Colas, propuestas, cobros, pacientes, sesiones y eventos. Cada proceso entra con su propio usuario y rol. | — |
@@ -75,7 +75,7 @@ El equipo que ve la profesional (En Corto, La Agenda, El Recordatorio, Memoria, 
 | [Mapa de datos](datos.md) | Colecciones principales y quién puede escribirlas |
 | [Código del backend](codigo.md) | Capas (dominio, casos de uso, adaptadores) y estructura de paquetes |
 | [Infraestructura](../infraestructura/README.md) | Qué corre en AWS y cómo se despliega |
-| Contrato de la API v1 | [openapi.yaml](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/openapi.yaml) y [DECISIONS.md](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md) (decisiones D1–D19) en el backend |
+| Contrato de la API v1 | [openapi.yaml](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/openapi.yaml) y [DECISIONS.md](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/api/DECISIONS.md) (decisiones D1–D35) en el backend |
 
 ### Integraciones
 

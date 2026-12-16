@@ -12,7 +12,7 @@ Este repo es el **padre**: une cinco submódulos y guarda lo que cruza entre ell
 
 | Carpeta | Repo | Qué es | Stack | Docs propias |
 | --- | --- | --- | --- | --- |
-| `backend/` | en-corto-backend | api (HTTP) + worker (trabajo con proveedores) | Node 22, TypeScript, `node:http`, MongoDB 7, Turbo, Vitest, Claude vía `@anthropic-ai/sdk` | `docs/api/openapi.yaml`, `docs/api/DECISIONS.md` (D1–D19), `docs/deuda.md`, `packages/application/AGENTS.md` |
+| `backend/` | en-corto-backend | api (HTTP) + worker (trabajo con proveedores) | Node 22, TypeScript, `node:http`, MongoDB 7, Turbo, Vitest, Claude vía `@anthropic-ai/sdk` | `docs/api/openapi.yaml`, `docs/api/DECISIONS.md` (D1–D35), `docs/deuda.md`, `packages/application/AGENTS.md` |
 | `dashboard/` | en-corto-dashboard | Web de la profesional, servida en `/app/` | React 19, Vite, react-router, Vitest | `README.md`, `src/api/README.md` |
 | `mobile/` | en-corto-mobile | App de la profesional | Expo (expo-router), React Native, Vitest | `README.md`, `docs/push.md` |
 | `landing/` | en-corto-landing | Sitio público estático | Astro | `README.md` |
@@ -56,7 +56,7 @@ Los punteros de submódulos pueden ir **atrás** de `main` de cada repo. Para le
 | dashboard | `release.yml` (`release-dashboard`) | `pnpm check`, build con base `/app/`, sube a S3 e invalida CloudFront. **Publica directo.** |
 | landing | `release.yml` (`release-site`) | Build de Astro, sube a S3 e invalida CloudFront. **Publica directo.** |
 | infra | `release.yml` | Planea `foundation` y `site`; aplica lo que cambió y `runtime` con imágenes, cada uno **con aprobación**. Atlas y `bootstrap` se aplican **a mano**. |
-| mobile | — | Sin release automático; la app se compila con `eas build` a mano. |
+| mobile | — | Sin release automático; la APK se compila a mano y se publica como release de GitHub (`app-X.Y.Z`, archivo `en-corto.apk`). |
 
 Detalle: [docs/infraestructura/README.md](docs/infraestructura/README.md).
 
@@ -99,7 +99,7 @@ Usa estas palabras en UI y docs; no inventes sinónimos.
 - La **operadora por WhatsApp** (comandos, «Sí» por chat, sesión del chat). Hoy, si la profesional escribe al bot, recibe una vez «la app está en…» (D16).
 - El **panel web viejo** (`/panel`, `/vincular`, `/conectar`).
 - **Entrar con código por WhatsApp (OTP).** En `live` responde 410; queda solo en `preview` para el E2E.
-- **Sesión web por cookie** (`/auth/me`, `/auth/logout`, modo cookie del dashboard). Aún está en `main` del backend y del dashboard; el PR #30 del backend la quita. No construyas sobre ella.
+- **Sesión web por cookie** (`/auth/me`, `/auth/logout`, modo cookie del dashboard). El PR #30 del backend la borró; sus rutas responden 404.
 
 Lista con su estado: [docs/estado/deuda.md](docs/estado/deuda.md#en-retiro).
 

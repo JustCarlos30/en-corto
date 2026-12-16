@@ -50,7 +50,7 @@ El cobro lo trabaja un equipo con nombres propios, y cada uno aparece en el chat
 
 | Quién | Dónde | Qué hace ahí |
 | --- | --- | --- |
-| La profesional | **App móvil** y **web** | Pide, aprueba y ve caer cada pago. Entra con Google |
+| La profesional | **App móvil** ([Android, descarga](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk)) y **web** (`https://api.en-corto.com/app/`) | Pide, aprueba y ve caer cada pago. Entra con su cuenta de Google |
 | El paciente | **WhatsApp** y **la app de su banco** | Recibe su cita, paga con CoDi, pide cambio de horario o se da de baja |
 
 ## Lo que nunca hace
@@ -64,7 +64,7 @@ Más: [confianza y seguridad](docs/producto/05-confianza.md).
 
 ## Estado, sin maquillaje
 
-Todo está programado y probado con simuladores. **Todavía no hay un pago real verificado** con pey. El código nuevo (chat primero, entrar con Google, alma) está en `main` de cada repo, pero no hay evidencia de que esté desplegado en producción; la app no se ha probado en un teléfono y las notificaciones push requieren cuentas de Expo y Firebase sin configurar. Detalle fechado: [estado](docs/estado/README.md).
+Hoy en producción (15 dic 2026): la web en `https://api.en-corto.com/app/`, la app de Android 1.0.0 en [Releases](https://github.com/JustCarlos30/en-corto-mobile/releases/latest), el sitio en `https://en-corto.com` y las plantillas de WhatsApp aprobadas por Meta. Todo está probado con simuladores en cada PR. **No hay registro en los repos de un pago real verificado** con pey, y las notificaciones push de la app están sin verificar. Detalle fechado: [estado](docs/estado/README.md).
 
 ---
 

@@ -4,6 +4,8 @@
 
 Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **dónde corre**, al final **qué falta**.
 
+**Para probarlo:** la web de la profesional está en `https://api.en-corto.com/app/` y la app de Android se descarga de [Releases](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk). Se entra con Google.
+
 ## Acto 1 · El producto (sin tecnicismos)
 
 | # | Página | Qué vas a entender |
@@ -41,7 +43,7 @@ Léela como un guion: primero **qué es**, luego **cómo está hecho**, luego **
 
 | Página | Qué explica |
 | --- | --- |
-| [Estado (15 dic 2026)](estado/README.md) | Qué funciona y está probado, qué está en el código sin desplegar y qué está pendiente |
+| [Estado (15 dic 2026)](estado/README.md) | Dónde están la web, la app y la API en producción, qué está probado y qué falta |
 | [Deuda](estado/deuda.md) | Deuda de este repo, lo retirado y enlaces a la deuda de cada repo |
 | [Hackatón](hackaton/README.md) | La apuesta, cómo se usa la API de pey, criterios y qué falta para calificar |
 | [Texto de la entrega](hackaton/entrega.md) | La descripción de máximo 500 palabras |

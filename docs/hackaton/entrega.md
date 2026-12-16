@@ -39,6 +39,6 @@ Mariana y sus montos son un ejemplo ficticio.
 ## Qué falta en esta página
 
 - Declaración de componentes previos y de terceros.
-- Instrucciones de prueba (máximo 1,000 palabras) con la dirección de la demo y las credenciales de prueba.
+- Instrucciones de prueba (máximo 1,000 palabras). Direcciones de la demo: web en `https://api.en-corto.com/app/` y [APK de Android](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk); se entra con cualquier cuenta de Google, sin credenciales de prueba.
 
 ← [Hackatón](README.md)

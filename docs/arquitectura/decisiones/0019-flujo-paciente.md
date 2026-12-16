@@ -51,19 +51,21 @@ La API verifica la firma de Kapso, que el remitente sea `52` + 10 dígitos y que
 
 El primer mensaje y el recordatorio salen fuera de la ventana de 24 h, así que necesitan plantillas de categoría **Utilidad**, idioma `es_MX`:
 
-**`cita_apartar`**, botones de respuesta rápida «Pagar ahora» y «Necesito cambiar»:
+> **Nota (15 dic 2026):** los nombres y textos de abajo eran la propuesta. Meta aprobó otras: `cita_apartado` (invitación de otro día), `confirmacion_cita` (invitación de hoy), `recordatorio_cita` (día anterior) y `recordatorio_confirmacion` (cita de hoy sin confirmar), con botones «Sí, confirmo». Las vigentes, sus variables y cuándo sale cada una: [WhatsApp del paciente](../paciente-whatsapp.md#plantillas-o-ventana-de-24-h) y D25/D35 del backend.
+
+**`cita_apartar`** (propuesta; hoy `cita_apartado`), botones de respuesta rápida «Pagar ahora» y «Necesito cambiar»:
 
 > Hola {{1}}, tu cita en {{2}} es el {{3}}. Para apartarla, paga {{4}} con CoDi, el cobro digital del Banco de México.
 
 Ejemplo de variables: `Valeria`, `Consultorio Dra. López`, `jue 11 dic, 17:00`, `un anticipo de $200.00 o el total de $550.00`.
 
-**`cita_recordatorio`**, botones de respuesta rápida «Ahí estaré» y «Necesito cambiar»:
+**`cita_recordatorio`** (propuesta; hoy `recordatorio_cita`), botones de respuesta rápida «Ahí estaré» y «Necesito cambiar»:
 
 > Hola {{1}}, te esperamos en {{2}} el {{3}}. ¿Vienes?
 
 Antes de prender el flujo: aplicar la capa `infra/aws/atlas`, que da permiso sobre `patient_inbox` (API inserta; worker lee y actualiza). Sin ese permiso el worker no abre la bandeja y pausa solo el flujo de cita; los cobros y el chat siguen.
 
-Configuración: `payments = { patient_flow = true, appointment_template = "cita_apartar", attendance_template = "cita_recordatorio", … }` en `RUNTIME_TFVARS_JSON`. Sin la plantilla `cita_apartar`, la invitación sale como mensaje libre y solo llega si el paciente escribió al número en las últimas 24 h (útil para probar).
+Configuración: `payments = { patient_flow = true, appointment_template = "cita_apartado", appointment_today_template = "confirmacion_cita", attendance_template = "recordatorio_cita", attendance_today_template = "recordatorio_confirmacion", … }` en `RUNTIME_TFVARS_JSON` (infra las pasa como `KAPSO_TEMPLATE_CITA`, `KAPSO_TEMPLATE_CITA_HOY`, `KAPSO_TEMPLATE_CITA_RECORDATORIO` y `KAPSO_TEMPLATE_CITA_RECORDATORIO_HOY`). Sin plantilla de invitación que aplique, la invitación sale como mensaje libre y solo llega si el paciente escribió al número en las últimas 24 h (útil para probar).
 
 ## Consecuencias
 

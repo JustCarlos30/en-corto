@@ -55,7 +55,7 @@ Además hay colecciones de soporte (topes, contadores, laboratorio de plantillas
 
 ## Retiradas que todavía tienen permiso
 
-- `business_auth_requests` (sesión por cookie y grants del chat de la operadora) y `app_otp` en el worker: el PR de limpieza del backend deja de usarlas y su `docs/deuda.md` dice que infra puede quitar esos permisos.
+- `business_auth_requests` (sesión por cookie y grants del chat de la operadora) y `app_otp` en el worker: el PR de limpieza del backend (#30, integrado) dejó de usarlas y su `docs/deuda.md` dice que infra puede quitar esos permisos.
 
 ## Reglas que el contrato comprueba
 

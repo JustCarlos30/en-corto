@@ -4,7 +4,7 @@
 
 *Mariana, sus pacientes y los montos son ficticios.*
 
-> **Antes de grabar:** las reglas piden el flujo completo de un cobro CoDi generado por el proyecto, del mensaje de cobro a la reacción al resultado. No hay evidencia de que el código nuevo esté desplegado en producción ni de un pago real ([estado](../estado/README.md)). Si algo se graba con el **simulador** de la web o el **modo demo** de la app, se dice en pantalla. Nunca se presenta un pago simulado como real.
+> **Antes de grabar:** las reglas piden el flujo completo de un cobro CoDi generado por el proyecto, del mensaje de cobro a la reacción al resultado. La web (`https://api.en-corto.com/app/`) y la app de Android ya están en producción, pero no hay registro de un pago real verificado ([estado](../estado/README.md)). Si algo se graba con el **simulador** de la web o el **modo demo** de la app, se dice en pantalla. Nunca se presenta un pago simulado como real.
 
 ## Guion (3 minutos)
 
@@ -24,10 +24,10 @@ Los números del cierre son los de la corrida real: si cayeron 2 de 3, se dice �
 
 ## Checklist
 
-- [ ] Decidir dónde corre: producción con el código nuevo y la API v1 encendida, o simulador / modo demo (dicho en pantalla).
+- [ ] Decidir dónde corre: producción (web en `/app/` o la APK de Android), o simulador / modo demo (dicho en pantalla).
 - [ ] Cuenta de Google de «Mariana» con acceso.
 - [ ] Cuenta bancaria registrada y Google Calendar conectado en Conectores.
-- [ ] Plantillas de WhatsApp del paciente aprobadas (cita y recordatorio).
+- [x] Plantillas de WhatsApp aprobadas por Meta y configuradas (`confirmacion_cita`, `cita_apartado`, `recordatorio_cita`, `recordatorio_confirmacion`, `pago_confirmado`).
 - [ ] Teléfono del «paciente» con CoDi activo y consentimiento registrado.
 - [ ] Para un pago real: cuenta CoDi productiva y un cobro pequeño consentido.
 - [ ] Personas y montos marcados como ficticios.
