@@ -67,6 +67,14 @@ Con el correo verificado de Google (sin `email_verified` no entra):
 | Alcance | `signup` (solo alta) u `operator`. Cada sesión ve solo su consultorio. |
 | Gestión | `GET /v1/auth/sessions`, `DELETE /v1/auth/sessions/{id}`, `POST /v1/auth/logout`. En la app y la web: Ajustes → Sesiones abiertas. |
 
-## Lo que todavía queda de la sesión por cookie
+## Entrar con correo (solo usuarios de prueba, D23)
 
-En `main` del backend y del dashboard **todavía existe** la sesión web por cookie (8 h) como compatibilidad con el dashboard ya desplegado: el callback la abre y `/v1` la acepta sin `Authorization`. El PR de limpieza del backend (#30, abierto) la quita junto con `/auth/me`, `/auth/logout` y `/conectar`, y pide desplegarlo junto con el dashboard sin modo cookie. **No se debe reintroducir.** Ver [estado](../estado/README.md).
+`GET /v1/auth/methods` dice si hay usuarios de prueba (`TEST_LOGIN_USERS`, a lo más 5, solo con alta abierta). La web muestra «Entrar con correo» solo en ese caso; con correo y contraseña se recibe el mismo par de tokens. Sin usuarios de prueba, `POST /v1/auth/password` responde 404. No hay registro con contraseña ni recuperación.
+
+## En producción
+
+La web está en `https://api.en-corto.com/app/` y la app de Android se descarga de [Releases](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk). Entra cualquier cuenta de Google (reportado por el equipo, 15 dic 2026); una cuenta nueva pasa por el alta. La URL vieja de CloudFront ya no sirve para entrar.
+
+## Sesión por cookie: retirada
+
+La sesión web por cookie (`/auth/me`, `/auth/logout`, `/conectar`) se borró del backend (PR #30): sus rutas responden 404 y `/v1` solo acepta `Authorization: Bearer`. La «cookie de vínculo» de `POST /login/start` no es una sesión: solo ata el regreso de Google al navegador que lo pidió (10 min). **No se debe reintroducir** la sesión por cookie.

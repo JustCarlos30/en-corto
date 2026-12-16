@@ -30,6 +30,8 @@ Revisadas el 15 dic 2026 contra las especificaciones `*.json`. No se regeneraron
 | `datos` | Incluye el código de acceso (HMAC) como vigente; notas «en PR» | Parcial |
 | `plan` | Nombra la pantalla «Planes» (hoy «Por aprobar», dentro del chat) | Menor |
 | `plantillas`, `cobro` | Notas de estado «en PR» y de `API_V1` sin fecha | Menor |
+| `plantillas` | Una sola plantilla «aparta tu cita»: no separa la de hoy (`confirmacion_cita`) de la de otro día (`cita_apartado`), ni muestra `recordatorio_confirmacion` ni «¡Ya cayó!» por `pago_confirmado` a la profesional (D25, D30, D34, D35). Anotado el 15 dic 2026 (noche) | Parcial |
+| `cobro` | Sin el rechazo del push con QR u otro número (D33) ni el vencimiento con «Mandar otro código» (D29) | Menor |
 
 ## Colores de la marca
 

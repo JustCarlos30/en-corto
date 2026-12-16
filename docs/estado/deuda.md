@@ -1,6 +1,6 @@
 # Deuda del repo padre
 
-> Revisado el 15 de diciembre de 2026. La deuda del código del backend (reglas por mover de capa, límites duplicados, huecos) vive en [`docs/deuda.md` del backend](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/deuda.md); aquí solo lo que es de este repo o cruza entre repos. Estado general: [estado](README.md).
+> Revisado el 15 de diciembre de 2026 (noche). La deuda del código del backend (reglas por mover de capa, límites duplicados, huecos) vive en [`docs/deuda.md` del backend](https://github.com/JustCarlos30/en-corto-backend/blob/main/docs/deuda.md); aquí solo lo que es de este repo o cruza entre repos. Estado general: [estado](README.md).
 
 ## En retiro
 
@@ -10,20 +10,18 @@ Lo siguiente ya **no** es parte del producto. No se documenta como vigente ni se
 | --- | --- |
 | La operadora atendida por WhatsApp (comandos, «Sí» por chat, sesión del chat) | Backend: si la profesional escribe al bot recibe una vez «la app está en…» (D16) |
 | El panel web viejo (`/panel`, `/vincular`) | Ya no existe en backend `main` |
-| Entrar con código por WhatsApp (OTP) | En `live` responde 410; queda solo en `preview` para el E2E. El PR #30 del backend quita el envío |
-| Sesión web por cookie (`/auth/me`, `/auth/logout`, `/conectar`) | Sigue en backend y dashboard `main`; el PR #30 del backend la quita |
-| Adjuntar el CEP por WhatsApp | Sigue en backend `main`; el PR #30 la quita. No hay sustituto todavía |
+| Entrar con código por WhatsApp (OTP) | En `live` responde 410; queda solo en `preview` para el E2E. El envío por WhatsApp ya se borró (PR #30 del backend) |
+| Sesión web por cookie (`/auth/me`, `/auth/logout`, `/conectar`) | Borrada en backend (PR #30): las rutas responden 404 y el E2E `operator-pointer` lo comprueba |
+| Adjuntar el CEP por WhatsApp | Borrado en backend (PR #30). No hay sustituto todavía |
 
 ## Deuda de este repo
 
 | Qué | Severidad | Condición de cierre |
 | --- | --- | --- |
-| Punteros de submódulos atrás de `main` (backend sin entrar con Google; dashboard y mobile sin chat primero) | Alta | PR que suba los punteros con E2E en verde |
-| `testing/e2e/operator-pointer.mjs` espera 401 en `GET /auth/me`; con el PR #30 del backend será 404 | Alta | Ajustar la aserción al subir el puntero |
+| Los punteros de submódulos se quedan atrás de `main` en cuanto un submódulo integra algo | Baja | Subirlos por PR con E2E en verde (Dependabot abre uno a diario) |
 | El E2E entra con el código de `preview`; no hay recorrido de entrar con Google | Media | Recorrido que simule el canje de Google o decisión explícita de no cubrirlo |
-| `scripts/e2e/run.mjs` todavía pasa `KAPSO_TEMPLATE_OTP` y `OPERATOR_WHATSAPP`, que el backend ya no usa | Baja | Quitarlas |
-| `compose.yaml` y `.env.example` no pasan `KAPSO_TEMPLATE_CITA*`, `KAPSO_TEMPLATE_YA_CAYO` ni `BANK_*`, y aún pasan variables del CEP | Baja | Alinearlos con la configuración del backend |
+| `compose.yaml` y `.env.example` no pasan `KAPSO_TEMPLATE_CITA*` (las cuatro de cita), `KAPSO_TEMPLATE_YA_CAYO` ni `BANK_*`, y aún pasan variables del CEP | Baja | Alinearlos con la configuración del backend |
 | Vistas de Archify desactualizadas | Media | Regenerarlas ([lista](../archify/README.md#vistas-desactualizadas)) |
-| Un comentario de `scripts/e2e/run.mjs` todavía apunta a `docs/tecnico/e2e.md` (hoy `docs/desarrollo/e2e.md`); no se tocó para que un PR de solo docs no dispare todos los E2E | Baja | Corregirlo en el próximo cambio de scripts |
 | `pnpm docs:check` revisa `README.md`, `SECURITY.md` y `docs/`, pero no `AGENTS.md` ni `PRODUCT.md` | Baja | Añadirlos a la lista del script |
+| En el backend, la tabla de plantillas de D25 todavía marca `cita_apartado`, `recordatorio_cita`, `recordatorio_confirmacion` y `pago_confirmado` como pendientes (y `pago_confirmado` como «no se usa», que D34 ya cambió), y `docs/deuda.md` dice que producción tiene `API_V1` apagada | Baja | Corregirlo en en-corto-backend |
 | La documentación de infra describe jobs de release que ya viven en backend y landing, y nombres de variables del dashboard distintos a los del workflow | Baja | Corregirla en en-corto-infra |

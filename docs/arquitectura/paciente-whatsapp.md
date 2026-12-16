@@ -4,13 +4,13 @@
 
 WhatsApp es solo del paciente. Ahí recibe la invitación a apartar su cita, elige cómo pagar con CoDi, recibe su comprobante, confirma que va o pide otro horario. El paciente nunca inicia sesión ni tiene permisos de la profesional: solo elige entre opciones que ella fijó (anticipo o total, horarios libres). Todo lo que la profesional decide lo hace en la app o el dashboard. Si la profesional le escribe al bot, recibe una sola vez cada 24 h un mensaje con el enlace a la app y nada más (D16 del backend).
 
-**Estado:** el flujo de cita está programado y probado con pruebas del backend y con el recorrido E2E `patient-flow` (simuladores). El cobro real con dinero **no se ha verificado**. Diseño en el [ADR 0019](decisiones/0019-flujo-paciente.md) (histórico; lo que dice del «Sí» de la operadora por WhatsApp está retirado). Estado general: [estado](../estado/README.md).
+**Estado (15 dic 2026):** el flujo de cita está programado, probado con pruebas del backend y con el recorrido E2E `patient-flow` (simuladores), y corre en producción con las cinco plantillas aprobadas por Meta. El cobro real con dinero **no tiene registro de verificación** en los repos. Diseño en el [ADR 0019](decisiones/0019-flujo-paciente.md) (histórico; lo que dice del «Sí» de la operadora por WhatsApp está retirado). Estado general: [estado](../estado/README.md).
 
 ```mermaid
 flowchart TD
     accTitle: Flujo del paciente por WhatsApp
     accDescr: El paciente recibe la invitación, elige monto, aprende a activar CoDi si hace falta, elige push o QR, paga y recibe comprobante y recordatorio; si pide cambio, la profesional aprueba el nuevo horario en la app.
-    offer["offer<br/>invitación (plantilla)"] -->|Pagar ahora| amount["amount<br/>¿anticipo o total?"]
+    offer["offer<br/>invitación (plantilla)"] -->|Sí, confirmo| amount["amount<br/>¿anticipo o total?"]
     offer -->|Necesito cambiar| reschedule
     amount --> codi{"codi<br/>¿tienes CoDi?"}
     codi -->|Enséñame| learn["learn<br/>cómo activarlo"] --> method
@@ -30,12 +30,18 @@ Si el paciente no tiene anticipo configurado, `offer` pasa directo a `codi`. Si 
 
 WhatsApp solo deja escribirle libremente a alguien durante las 24 h siguientes a su último mensaje. Fuera de esa ventana solo salen plantillas aprobadas por Meta.
 
-| Plantilla | Variable de entorno | A quién | Cuándo |
+Las de cita y la de «¡Ya cayó!» están aprobadas por Meta y configuradas en producción (es_MX, categoría Utilidad). Fuente: D25, D30, D34 y D35 del backend.
+
+| Plantilla en Meta | Variable de entorno | A quién | Cuándo |
 | --- | --- | --- | --- |
-| Apartar cita | `KAPSO_TEMPLATE_CITA` | Paciente | Al aprobarse un cobro con `PATIENT_FLOW=on`. Variables: nombre, consultorio, fecha y pago; botones «Pagar ahora» y «Necesito cambiar». Sin plantilla se intenta como mensaje libre, que solo llega con la ventana abierta. |
-| Recordatorio de cita | `KAPSO_TEMPLATE_CITA_RECORDATORIO` | Paciente | Día anterior a la cita, con consentimiento. Variables: nombre, consultorio y fecha; botones «Ahí estaré» y «Necesito cambiar». |
-| Recordatorio de pago | `KAPSO_TEMPLATE_RECORDATORIO` | Paciente | Paso «Recordar» de un plan aprobado. Sin variables. Sin plantilla configurada el recordatorio no sale (salvo en simulación). |
-| «¡Ya cayó!» | `KAPSO_TEMPLATE_YA_CAYO` | Profesional | Opcional, además del push y SSE, al verificarse un pago. Variables: alias e importe. |
+| `confirmacion_cita` | `KAPSO_TEMPLATE_CITA_HOY` | Paciente | Invitación de una cita **de hoy** que aún no pasa, al aprobarse el cobro. Variables: nombre, negocio y hora (`HH:MM`). Botones «Sí, confirmo» y «Necesito reagendar» |
+| `cita_apartado` | `KAPSO_TEMPLATE_CITA` | Paciente | Invitación de una cita **de otro día** (y de hoy solo si no está la de hoy). Variables: nombre, negocio, fecha y hora, y monto. Botones «Sí, confirmo» y «Necesito cambiar» |
+| `recordatorio_cita` | `KAPSO_TEMPLATE_CITA_RECORDATORIO` | Paciente | El día anterior, si la cita es mañana y ya está pagada. Variables: nombre, negocio y hora. Botones «Ahí estaré» y «Necesito cambiar» |
+| `recordatorio_confirmacion` | `KAPSO_TEMPLATE_CITA_RECORDATORIO_HOY` | Paciente | Cita de hoy sin confirmar: la pagada que no ha dicho que va y la invitación sin contestar (aviso de cita sin confirmar, abajo). Variables: nombre, negocio y hora. Botones «Sí, confirmo» y «Necesito reagendar» |
+| `pago_confirmado` | `KAPSO_TEMPLATE_YA_CAYO` | Profesional | «¡Ya cayó!», además del push y SSE, al verificarse un pago. 4 variables: alias, importe, cobros de hoy ya pagados y total de hoy («van X de N»). Si no se puede contar, no sale (D34). No le llega a quien entró solo con Google, sin teléfono |
+| (sin plantilla aprobada) | `KAPSO_TEMPLATE_RECORDATORIO` | Paciente | Recordatorio de **pago** (paso «Recordar» de un cobro ya enviado). Sin plantilla sale como mensaje libre solo con la ventana abierta |
+
+La invitación elige por día: la de hoy nunca sale para otro día, y la de otro día dice la fecha completa. Sin plantilla que aplique se manda como mensaje libre si la ventana está abierta; si no, queda pendiente y sale sola cuando el paciente escribe (D24). Los botones de cada plantilla llevan los mismos ids del flujo, así que tocarlos abre la ventana y el flujo sigue con mensajes libres.
 
 Todo lo demás (preguntas del flujo, comprobante, horarios, «Listo, tu cita quedó…») es mensaje libre y solo sale dentro de la ventana, que abre el propio paciente al tocar un botón o escribir. Idioma de todas: `KAPSO_TEMPLATE_LANGUAGE` (por omisión `es_MX`). Las plantillas también se pueden revisar en el laboratorio de `preview` (recorrido E2E `templates`, ver [E2E](../desarrollo/e2e.md)).
 
@@ -45,13 +51,13 @@ Con el flujo apagado, aprobar un cobro manda el push CoDi directo. Encendido, ap
 
 | Paso | Qué ve el paciente | Siguiente |
 | --- | --- | --- |
-| `offer` | Invitación a apartar la cita: fecha y pago. | «Pagar ahora» → `amount` (si hay anticipo) o `codi`; «Necesito cambiar» → `reschedule` |
+| `offer` | Invitación a apartar la cita: fecha y pago (plantilla o, con la ventana abierta, mensaje libre con «Confirmar y apartar»). | «Sí, confirmo» o «Confirmar y apartar» → `amount` (si hay anticipo) o `codi`; «Necesito cambiar» → `reschedule` |
 | `amount` | ¿Anticipo o total? | `codi` |
 | `codi` | ¿Ya tienes CoDi en tu banco? | «Sí» → `method`; «Enséñame» → `learn` |
 | `learn` | Cómo activar CoDi en tres pasos. | «Ya lo activé» → `method` |
 | `method` | ¿Notificación al celular (push) o código QR? | push → `phone`; QR → `waiting` y se crea el QR |
 | `phone` / `other_phone` | ¿Te lo mando al 55 •••• 0000 (enmascarado)? O escribe otro celular de CoDi. | `waiting` y se crea el push |
-| `waiting` | «Ya te mandé tu cobro». Si venció o no salió, se le dice que el consultorio lo contactará; no hay reintento automático para no cobrar dos veces. | `paid` al verificarse el pago |
+| `waiting` | «Ya te mandé tu cobro». Un aviso unos minutos antes de que venza; al vencer, «Mandar otro código» (hasta 2 por cobro, después de revisar en pey que el anterior no se pagó), «Pagar después» o «Cambiar la cita», y un solo recordatorio si no contesta (D29). Si pey rechaza el push, se le ofrece QR u otro número en el mismo cobro (D33). Nunca un segundo cobro. | `paid` al verificarse el pago |
 | `paid` | Comprobante: pago recibido y confirmado por el banco. | `remind` el día anterior |
 | `remind` | Recordatorio de cita. | «Ahí estaré» → `closed` (asistencia confirmada); «Necesito cambiar» → `reschedule` |
 | `reschedule` | Hasta 3 horarios libres del calendario conectado (uno por día, de lunes a sábado de 9 a 19 h, hora del centro); si no hay, que escriba qué día prefiere. | Horario → `moving`; texto → `handoff` |
@@ -59,7 +65,13 @@ Con el flujo apagado, aprobar un cobro manda el push CoDi directo. Encendido, ap
 | `handoff` | «Ya le pasé tu mensaje al consultorio». | La profesional responde por su cuenta. |
 | `closed` | Sin más preguntas. | — |
 
-Lo que la profesional debe saber le llega como `patient.alert` por SSE y push: cobro enviado, cobro no enviado, resultado desconocido, mensaje del paciente, pedido de cambio, cambio sin confirmar y asistencia confirmada. Desde la app también puede reagendar por su cuenta (paso `Mover`) y escribirle texto libre (paso `Mensaje`); los dos solo avisan al paciente con consentimiento, sin BAJA y con la ventana abierta (D17).
+Lo que la profesional debe saber le llega como `patient.alert` por SSE y push: cobro enviado, cobro no enviado, resultado desconocido, cobro sin pagar, cita sin confirmar, mensaje del paciente, pedido de cambio, cambio sin confirmar y asistencia confirmada. Desde la app también puede reagendar por su cuenta (paso `Mover`) y escribirle texto libre (paso `Mensaje`); los dos solo avisan al paciente con consentimiento, sin BAJA y con la ventana abierta (D17).
+
+## Cita sin confirmar (D30, D35)
+
+Si la profesional lo activa (1, 2 o 3 horas antes; el equipo se lo pregunta una vez en el chat), el worker revisa las citas cuya invitación nadie contestó. Espera al menos 30 minutos desde que la invitación le llegó al paciente, para no encimarse. Entonces le avisa a ella (push y chat: «¿Liberas el espacio o la dejas así?») y le manda al paciente **un** recordatorio: `recordatorio_confirmacion` si la cita es hoy, o mensaje libre con la ventana abierta. No le escribe si ya contestó después de la invitación, si ya recibió otro recordatorio hoy o si no tiene permiso. Cada cita se avisa una sola vez. El worker corre en un ciclo continuo (servicio siempre encendido), por eso puede revisar «2 horas antes» sin tareas programadas.
+
+Si la profesional corrige una cita en el chat (por ejemplo, otra hora para el mismo paciente en los siguientes 30 minutos), el cobro del plan corregido se cancela solo si no tiene nada creado en pey (D32).
 
 ## Consentimiento y BAJA
 
@@ -93,7 +105,7 @@ Un cobro solo pasa a `verified` con webhook firmado de la cuenta esperada **y** 
 
 ## CEP
 
-El CEP de Banxico sería evidencia adicional, nunca la prueba del pago. En backend `main` el XML solo se podía adjuntar por el WhatsApp de la operadora (retirado), y el PR de limpieza del backend borra esa vía y el paquete del validador. Hoy **no hay forma de adjuntar un CEP**; la propuesta es una ruta `/v1` (ver `docs/deuda.md` del backend). Investigación: [CEP](integraciones/cep.md).
+El CEP de Banxico sería evidencia adicional, nunca la prueba del pago. El XML solo se podía adjuntar por el WhatsApp de la operadora (retirado), y el PR de limpieza del backend (#30) borró esa vía y el paquete del validador. Hoy **no hay forma de adjuntar un CEP**; la propuesta es una ruta `/v1` (ver `docs/deuda.md` del backend). Investigación: [CEP](integraciones/cep.md).
 
 Quedan fuera: descargar el CEP sorteando el CAPTCHA, acreditar un SPEI ajeno a pey con una captura o un XML aislados y devoluciones.
 
@@ -108,13 +120,13 @@ pnpm e2e --flow payments       # cobro, webhook de pey, «¡Ya cayó!» y BAJA
 
 El runner crea y borra su propio stack Docker y Mongo en `preview`, sin llamar a pey, Kapso, Expo ni al modelo; en `preview` no se le escribe a nadie. Detalle de cada recorrido en [E2E](../desarrollo/e2e.md). Las pruebas unitarias del flujo viven en el backend (`patient-flow.test.ts`).
 
-**Recorrido manual con proveedores reales:** requiere un entorno con `API_V1=on`, plantillas aprobadas, un número de prueba propio y un paciente de prueba con consentimiento. **Sin verificar:** no hay registro de que este recorrido se haya hecho con dinero real.
+**Recorrido manual con proveedores reales:** requiere un entorno con `API_V1=on`, plantillas aprobadas, un número de prueba propio y un paciente de prueba con consentimiento. En producción: web en `https://api.en-corto.com/app/` o la [app de Android](https://github.com/JustCarlos30/en-corto-mobile/releases/latest/download/en-corto.apk). **Sin verificar:** no hay registro de que este recorrido se haya hecho con dinero real.
 
 1. Entra a la app o a la web con Google.
 2. En Pacientes, da de alta al paciente de prueba con consentimiento.
 3. Pide el cobro en el chat (o en la web, Nuevo → Cobrar). Revisa la propuesta en «Por aprobar» y apruébala.
-4. Si `KAPSO_TEMPLATE_CITA` no está aprobada, primero escríbele al número del negocio desde el teléfono del paciente para abrir la ventana de 24 h.
-5. Desde el teléfono del paciente: «Pagar ahora» → monto → CoDi → push o QR → celular.
+4. Al paciente le llega `confirmacion_cita` (cita de hoy) o `cita_apartado` (otro día). En un entorno sin esas plantillas, primero escríbele al número del negocio desde el teléfono del paciente para abrir la ventana de 24 h.
+5. Desde el teléfono del paciente: «Sí, confirmo» → monto → CoDi → push o QR → celular.
 6. Paga solo si es una prueba autorizada. «¡Ya cayó!» debe llegar solo tras el webhook firmado y la consulta a pey.
 7. Para reagendar, toca «Necesito cambiar», elige un horario y aprueba «Mover cita».
 
