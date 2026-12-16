@@ -276,8 +276,23 @@ export async function runAppV1(env, stack) {
       "Un cobro enviado no es un pago",
     );
 
-    // ── Cancelar: un cobro ya enviado no; un borrador sí (por el worker) ──
-    await call("cancel enviado", `/charges/${charge.id}/cancel`, 409, {
+    // ── Cancelar: un cobro enviado y sin pagar sí (D24), igual que un
+    // borrador; siempre lo escribe el worker ──
+    const cancelSent = await call(
+      "cancel enviado",
+      `/charges/${charge.id}/cancel`,
+      [200, 202],
+      { token, body: {} },
+    );
+    if (cancelSent.status === 200)
+      assert.equal(cancelSent.json.status, "cancelled");
+    await until(
+      "cobro enviado cancelado",
+      async () =>
+        (await call("charge", `/charges/${charge.id}`, 200, { token })).json
+          .status === "cancelled",
+    );
+    await call("cancel enviado repetido", `/charges/${charge.id}/cancel`, 409, {
       token,
       body: {},
     });
